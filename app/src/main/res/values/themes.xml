@@ -1,0 +1,19 @@
+<resources>
+    <style name="Theme.FrameTracer" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/os_surface_page</item>
+        <item name="android:colorAccent">@color/os_accent</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:dialogTheme">@style/Theme.FrameTracer.Dialog</item>
+    </style>
+
+    <!-- 自定义 Dialog 用：全透明窗口，卡片内容自己控制，避免原生白条 -->
+    <style name="Theme.FrameTracer.Dialog" parent="Theme.AppCompat.DayNight.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">@color/os_accent</item>
+        <item name="android:textColorPrimary">@color/os_content_primary</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.6</item>
+        <item name="android:windowIsFloating">true</item>
+    </style>
+</resources>

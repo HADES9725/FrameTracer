@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_dialog_sheet">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="22dp"
+        android:paddingBottom="6dp"
+        android:text="画布位置"
+        android:textColor="@color/os_content_primary"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="14dp"
+        android:text="点位置载入并锁定画布 · 切帧与播放仍可用"
+        android:textColor="@color/os_content_tertiary"
+        android:textSize="13sp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxHeight="440dp"
+        android:fillViewport="false">
+
+        <LinearLayout
+            android:id="@+id/presetList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="6dp">
+
+            <TextView
+                android:id="@+id/presetEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="20dp"
+                android:gravity="center"
+                android:text="还没有保存的位置\n调好画布后点下方「保存当前位置」"
+                android:textColor="@color/os_content_tertiary"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="16dp">
+
+        <Button
+            android:id="@+id/presetExit"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="58dp"
+            android:background="@drawable/bg_glass_btn"
+            android:textColor="@color/os_content_tertiary"
+            android:textSize="15sp"
+            android:text="退出位置"
+            android:visibility="gone" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/presetClose"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="58dp"
+            android:background="@drawable/bg_glass_btn"
+            android:textColor="@color/os_content_primary"
+            android:textSize="15sp"
+            android:text="关闭" />
+
+        <Button
+            android:id="@+id/presetSaveCurrent"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="58dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_glass_btn_accent"
+            android:textColor="@color/os_on_secondary"
+            android:textSize="15sp"
+            android:text="保存当前位置" />
+    </LinearLayout>
+
+</LinearLayout>

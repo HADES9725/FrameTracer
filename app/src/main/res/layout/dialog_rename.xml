@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_dialog_sheet">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="22dp"
+        android:paddingBottom="6dp"
+        android:text="位置名称"
+        android:textColor="@color/os_content_primary"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/renameEdit"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_field"
+        android:gravity="center_vertical"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:textColor="@color/os_content_primary"
+        android:textSize="16sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="16dp">
+
+        <Button
+            android:id="@+id/renameCancel"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="58dp"
+            android:background="@drawable/bg_glass_btn"
+            android:textColor="@color/os_content_primary"
+            android:textSize="15sp"
+            android:text="取消" />
+
+        <Button
+            android:id="@+id/renameOk"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="58dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_glass_btn_accent"
+            android:textColor="@color/os_on_secondary"
+            android:textSize="15sp"
+            android:text="确定" />
+    </LinearLayout>
+
+</LinearLayout>

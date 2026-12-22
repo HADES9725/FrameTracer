@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <com.hades.frametracer.TraceView
+        android:id="@+id/traceView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="14dp"
+        android:orientation="vertical"
+        android:background="@drawable/bg_glass_card"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/importBtn" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="46dp" android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_glass_btn" android:textColor="@color/os_content_primary"
+                android:textSize="14sp" android:text="导入" />
+            <Button android:id="@+id/playBtn" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="46dp" android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_glass_btn_accent" android:textColor="#FFFFFF"
+                android:textStyle="bold" android:textSize="14sp" android:text="播放" />
+            <Button android:id="@+id/prevBtn" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="46dp" android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_glass_btn" android:textColor="@color/os_content_primary"
+                android:textSize="14sp" android:text="上一帧" />
+            <Button android:id="@+id/nextBtn" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="46dp" android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_glass_btn" android:textColor="@color/os_content_primary"
+                android:textSize="14sp" android:text="下一帧" />
+            <Button android:id="@+id/lockBtn" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_glass_btn" android:textColor="@color/os_content_primary"
+                android:textSize="14sp" android:text="锁定" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="12dp"
+            android:background="@color/os_divider" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="拆帧" android:textColor="@color/os_content_secondary" android:textSize="13sp" />
+            <EditText android:id="@+id/fpsEdit" android:layout_width="52dp" android:layout_height="42dp"
+                android:inputType="number" android:text="12" android:textSize="14sp"
+                android:textColor="@color/os_content_primary" android:gravity="center"
+                android:background="@drawable/bg_field" />
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:text="播放" android:textColor="@color/os_content_secondary"
+                android:textSize="13sp" />
+            <EditText android:id="@+id/playFpsEdit" android:layout_width="52dp" android:layout_height="42dp"
+                android:inputType="number" android:text="12" android:textSize="14sp"
+                android:textColor="@color/os_content_primary" android:gravity="center"
+                android:background="@drawable/bg_field" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="3dp" android:text="fps" android:textColor="@color/os_content_tertiary"
+                android:textSize="12sp" />
+
+            <Button android:id="@+id/resetBtn" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="46dp" android:layout_marginStart="12dp"
+                android:background="@drawable/bg_glass_btn" android:textColor="@color/os_content_primary"
+                android:textSize="13sp" android:text="复位" />
+            <Button android:id="@+id/brightBtn" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_glass_btn" android:textColor="@color/os_content_primary"
+                android:textSize="13sp" android:text="全亮" />
+            <Button android:id="@+id/mirrorBtn" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_glass_btn" android:textColor="@color/os_content_primary"
+                android:textSize="13sp" android:text="镜像" />
+            <Button android:id="@+id/settingsBtn" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_glass_btn" android:textColor="@color/os_content_primary"
+                android:textSize="13sp" android:text="设置" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="14dp"
+        android:orientation="vertical"
+        android:background="@drawable/bg_glass_card"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="6dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:id="@+id/statusText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:text="点「导入」开始 · 拆帧后点缩略图可隐藏"
+                android:textColor="@color/os_content_secondary"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/resumeBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:minWidth="0dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_glass_btn"
+                android:textColor="@color/os_content_primary"
+                android:textSize="13sp"
+                android:text="上次" />
+
+            <Button
+                android:id="@+id/recentBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:minWidth="0dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_glass_btn"
+                android:textColor="@color/os_content_primary"
+                android:textSize="13sp"
+                android:text="最近" />
+
+            <Button
+                android:id="@+id/presetModeBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:minWidth="0dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_glass_btn"
+                android:textColor="@color/os_content_primary"
+                android:textSize="13sp"
+                android:text="编辑"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/exitPresetBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:minWidth="0dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_glass_btn"
+                android:textColor="@color/os_content_tertiary"
+                android:textSize="13sp"
+                android:text="退出位置"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/presetBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:minWidth="0dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_glass_btn_accent"
+                android:textColor="@color/os_on_secondary"
+                android:textSize="13sp"
+                android:text="位置" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/timeline"
+            android:layout_width="match_parent"
+            android:layout_height="88dp" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/floatingBtn"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_floating"
+        android:text="≡"
+        android:textColor="@color/os_content_primary"
+        android:textSize="22sp"
+        android:visibility="gone" />
+
+</FrameLayout>
