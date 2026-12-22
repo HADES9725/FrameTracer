@@ -69,7 +69,8 @@ class MiSlider @JvmOverloads constructor(
         val startX = pad
         val endX = width - pad
         val span = max(1f, endX - startX)
-        val cy = height / 2f
+        // 上方预留数值气泡空间，避免气泡被父布局裁掉
+        val cy = if (height > dp(56f)) height - dp(22f).toFloat() else height / 2f
         val ratio = progress / max.toFloat()
         val thumbX = startX + span * ratio
 
@@ -121,13 +122,14 @@ class MiSlider @JvmOverloads constructor(
         }
         val startS = thumbScale
         val startB = bubbleAlpha
+        val dur = if (target > startS) 170L else 360L
         scaleAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 150
-            interpolator = DecelerateInterpolator(1.5f)
+            duration = dur
+            interpolator = SpringInterpolator(dur, 0.62f)
             addUpdateListener {
                 val t = it.animatedValue as Float
-                thumbScale = startS + (target - startS) * t
-                bubbleAlpha = startB + (bubble - startB) * t
+                thumbScale = (startS + (target - startS) * t).coerceIn(0.7f, 1.45f)
+                bubbleAlpha = (startB + (bubble - startB) * t).coerceIn(0f, 1f)
                 invalidate()
             }
             start()

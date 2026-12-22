@@ -60,8 +60,8 @@ fun View.applyGlassPress(scaleDown: Float = 0.96f, radiusDp: Float = -1f) {
     if (getTag(R.id.tag_glass_press) == true) return
     setTag(R.id.tag_glass_press, true)
 
-    val pressInterpolator = DecelerateInterpolator(1.5f)
-    val releaseInterpolator = OvershootInterpolator(1.2f)
+    val pressInterpolator = SpringInterpolator(150, 0.88f)
+    val releaseInterpolator = SpringInterpolator(400, 0.62f)
     val hiBase = if (ThemePrefs.isDark(context)) Color.WHITE else Color.BLACK
     val highlight = RoundedHighlightDrawable(
         Color.argb(0, Color.red(hiBase), Color.green(hiBase), Color.blue(hiBase)),
@@ -87,7 +87,7 @@ fun View.applyGlassPress(scaleDown: Float = 0.96f, radiusDp: Float = -1f) {
                 if (!ThemePrefs.reducedMotion(v.context)) {
                     v.animate().cancel()
                     v.animate().scaleX(scaleDown).scaleY(scaleDown)
-                        .setDuration(100).setInterpolator(pressInterpolator).start()
+                        .setDuration(150).setInterpolator(pressInterpolator).start()
                 }
                 animateHighlight(if (ThemePrefs.isDark(v.context)) 36 else 24, 90)
                 false // 不拦截，保证 onClick / onLongClick 正常触发
@@ -96,7 +96,7 @@ fun View.applyGlassPress(scaleDown: Float = 0.96f, radiusDp: Float = -1f) {
                 if (!ThemePrefs.reducedMotion(v.context)) {
                     v.animate().cancel()
                     v.animate().scaleX(1f).scaleY(1f)
-                        .setDuration(200).setInterpolator(releaseInterpolator).start()
+                        .setDuration(400).setInterpolator(releaseInterpolator).start()
                 }
                 animateHighlight(0, 200)
                 false

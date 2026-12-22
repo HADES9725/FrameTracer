@@ -345,8 +345,8 @@
                 <com.hades.frametracer.MiSlider
                     android:id="@+id/playFpsSeek"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="22dp" />
+                    android:layout_height="72dp"
+                    android:layout_marginTop="6dp" />
             </LinearLayout>
 
             <!-- 手势与悬浮键 -->

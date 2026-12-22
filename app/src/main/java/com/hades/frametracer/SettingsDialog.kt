@@ -73,8 +73,7 @@ fun Activity.showSettingsDialog(onPlayFpsSaved: (Int) -> Unit = {}) {
     // 整棵设置树统一挂 Miuix 按压反馈（行 / 色板 / 按钮全部有按压缩放与高光）
     view.applyGlassPressToTree()
 
-    val dialog = Dialog(this, R.style.Theme_FrameTracer_Dialog)
-    dialog.setContentView(view)
+    val dialog = MiuixDialog(this, view)
     cancelBtn.setOnClickListener { dialog.dismiss() }
     saveBtn.setOnClickListener {
         val newMode = segTheme.selectedIndex

@@ -51,6 +51,7 @@ class MiSwitch @JvmOverloads constructor(
     private var thumbPos = 0f          // 0=off 1=on
     private var pressScale = 1f
     private var animator: ValueAnimator? = null
+    private var pressAnimator: ValueAnimator? = null
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         // 保持 52×32 的视觉尺寸，热区 48dp 高
@@ -99,8 +100,8 @@ class MiSwitch @JvmOverloads constructor(
         val target = if (on) 1f else 0f
         if (ThemePrefs.reducedMotion(context)) { thumbPos = target; invalidate(); return }
         animator = ValueAnimator.ofFloat(thumbPos, target).apply {
-            duration = 200
-            interpolator = DecelerateInterpolator(1.6f)
+            duration = 360
+            interpolator = SpringInterpolator(360, 0.68f)
             addUpdateListener {
                 thumbPos = it.animatedValue as Float
                 invalidate()
@@ -112,12 +113,11 @@ class MiSwitch @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                pressScale = 1.08f
-                invalidate()
+                animatePress(1.1f, 150)
                 return true
             }
             MotionEvent.ACTION_UP -> {
-                pressScale = 1f
+                animatePress(1f, 380)
                 isChecked = !isChecked
                 onCheckedChangeListener?.invoke(isChecked)
                 performClick()
@@ -125,18 +125,34 @@ class MiSwitch @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
-                pressScale = 1f
-                invalidate()
+                animatePress(1f, 380)
                 return true
             }
         }
         return super.onTouchEvent(event)
     }
 
+    private fun animatePress(target: Float, dur: Long) {
+        pressAnimator?.cancel()
+        if (ThemePrefs.reducedMotion(context)) { pressScale = target; invalidate(); return }
+        val start = pressScale
+        pressAnimator = ValueAnimator.ofFloat(start, target).apply {
+            duration = dur
+            interpolator = SpringInterpolator(dur, 0.66f)
+            addUpdateListener {
+                pressScale = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
+    }
+
     /** 静默设置初始状态，不触发动画和回调 */
     fun setCheckedQuiet(value: Boolean) {
         animator?.cancel()
+        pressAnimator?.cancel()
         isChecked = value
+        pressScale = 1f
         thumbPos = if (value) 1f else 0f
         invalidate()
     }

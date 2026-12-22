@@ -102,6 +102,7 @@ class LibraryActivity : AppCompatActivity() {
             }
             ThemePrefs.setMode(this, next)
             updateThemeIcon()
+            GlassMotion.bounce(themeBtn, 0.82f, 340L)
         }
         findViewById<View>(R.id.librarySettingsBtn).setOnClickListener {
             showSettingsDialog {
@@ -121,8 +122,15 @@ class LibraryActivity : AppCompatActivity() {
         animateEntrance()
     }
 
+    private var firstResume = true
+
     override fun onResume() {
         super.onResume()
+        // 首次 resume 紧跟 onCreate 的入场动画，跳过重建避免把 stagger 掐断
+        if (firstResume) {
+            firstResume = false
+            return
+        }
         render(animate = false)
     }
 
@@ -144,9 +152,11 @@ class LibraryActivity : AppCompatActivity() {
     private fun animateEntrance() {
         val header = findViewById<View>(R.id.headerGlass)
         GlassMotion.animateIn(header, 0, 14f)
-        GlassMotion.animateIn(heroSection, 60)
-        GlassMotion.animateIn(heroCard, 100)
-        GlassMotion.animateIn(recentSection, 160)
+        if (heroSection.visibility == View.VISIBLE) {
+            GlassMotion.animateIn(heroSection, 60, 20f)
+            GlassMotion.animateIn(recentSection, 150, 18f)
+        }
+        if (emptyState.visibility == View.VISIBLE) GlassMotion.popIn(emptyState, 80)
     }
 
     private fun render(animate: Boolean = false) {
@@ -241,8 +251,7 @@ class LibraryActivity : AppCompatActivity() {
 
     private fun showProjectMenu(p: RecentProject) {
         val view = LayoutInflater.from(this).inflate(R.layout.dialog_project_menu, null)
-        val dialog = Dialog(this, R.style.Theme_FrameTracer_Dialog)
-        dialog.setContentView(view)
+        val dialog = MiuixDialog(this, view)
 
         view.findViewById<TextView>(R.id.menuTitle).text = p.name
         val pinBtn = view.findViewById<Button>(R.id.menuPin)
@@ -279,8 +288,7 @@ class LibraryActivity : AppCompatActivity() {
         edit.setText(p.name)
         edit.setSelection(p.name.length)
         ok.applyPressEffect(); cancel.applyPressEffect()
-        val dialog = Dialog(this, R.style.Theme_FrameTracer_Dialog)
-        dialog.setContentView(view)
+        val dialog = MiuixDialog(this, view)
         cancel.setOnClickListener { dialog.dismiss() }
         ok.setOnClickListener {
             val typed = edit.text.toString().trim()

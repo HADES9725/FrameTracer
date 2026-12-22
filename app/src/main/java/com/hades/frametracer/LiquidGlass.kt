@@ -341,9 +341,10 @@ open class LiquidGlassLayout @JvmOverloads constructor(
             return
         }
         val start = press
+        val dur = if (target > start) 150L else 380L
         pressAnimator = ValueAnimator.ofFloat(start, target).apply {
-            duration = if (target > start) 120 else 260
-            interpolator = DecelerateInterpolator(1.5f)
+            duration = dur
+            interpolator = SpringInterpolator(dur, if (target > start) 0.9f else 0.64f)
             addUpdateListener {
                 press = it.animatedValue as Float
                 applyPressTransform()
@@ -372,75 +373,6 @@ open class LiquidGlassLayout @JvmOverloads constructor(
             }
         }
         return super.dispatchTouchEvent(ev)
-    }
-}
-
-/** Miuix / HyperOS 4 动效集合 */
-object GlassMotion {
-    fun animateIn(view: View, delay: Long = 0, fromY: Float = 18f) {
-        if (ThemePrefs.reducedMotion(view.context)) return
-        val d = view.resources.displayMetrics.density
-        view.alpha = 0f
-        view.translationY = fromY * d
-        view.scaleX = 0.97f
-        view.scaleY = 0.97f
-        view.animate().cancel()
-        view.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-            .setStartDelay(delay).setDuration(340)
-            .setInterpolator(DecelerateInterpolator(1.5f)).start()
-    }
-
-    fun popIn(view: View, delay: Long = 0) {
-        if (ThemePrefs.reducedMotion(view.context)) return
-        view.alpha = 0f
-        view.scaleX = 0.86f
-        view.scaleY = 0.86f
-        view.animate().cancel()
-        view.animate().alpha(1f).scaleX(1f).scaleY(1f)
-            .setStartDelay(delay).setDuration(300)
-            .setInterpolator(OvershootInterpolator(1.3f)).start()
-    }
-
-    /** Miuix DialogMotion：从下方弹入 + 轻微缩放 */
-    fun animateDialog(view: View, dialog: Dialog) {
-        val reduced = ThemePrefs.reducedMotion(view.context)
-        if (!reduced) {
-            val d = view.resources.displayMetrics.density
-            view.alpha = 0f
-            view.translationY = 36 * d
-            view.scaleX = 0.94f
-            view.scaleY = 0.94f
-        }
-        dialog.show()
-        dialog.window?.let { w ->
-            val dm = android.util.DisplayMetrics()
-            @Suppress("DEPRECATION")
-            w.windowManager.defaultDisplay.getMetrics(dm)
-            w.setLayout(
-                (dm.widthPixels * 0.90f).toInt().coerceAtMost(920),
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
-        if (reduced) return
-        view.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-            .setDuration(320).setInterpolator(DecelerateInterpolator(1.5f)).start()
-    }
-
-    /** Activity 进入：内容淡入 + 轻微上浮（比系统默认转场更柔和） */
-    fun enterActivity(activity: Activity) {
-        if (ThemePrefs.reducedMotion(activity)) {
-            activity.overridePendingTransition(0, 0)
-            return
-        }
-        activity.overridePendingTransition(R.anim.mi_enter, R.anim.mi_exit)
-    }
-
-    fun backActivity(activity: Activity) {
-        if (ThemePrefs.reducedMotion(activity)) {
-            activity.overridePendingTransition(0, 0)
-            return
-        }
-        activity.overridePendingTransition(R.anim.mi_back_enter, R.anim.mi_back_exit)
     }
 }
 
@@ -510,6 +442,9 @@ class MiSegmented @JvmOverloads constructor(
 
     private fun updateIndicator() {
         pill.visibility = if (labels.isEmpty() || width == 0) View.GONE else View.VISIBLE
+        if (labels.isNotEmpty() && width > 0 && !ThemePrefs.reducedMotion(context)) {
+            GlassMotion.bounce(pill, 0.93f, 340L)
+        }
         if (labels.isEmpty() || width == 0) return
         childViews.forEachIndexed { idx, v ->
             (v as android.widget.TextView).setTextColor(
@@ -525,8 +460,8 @@ class MiSegmented @JvmOverloads constructor(
         }
         pillAnimator?.cancel()
         pillAnimator = ValueAnimator.ofFloat(indicatorLeft, indicatorTarget).apply {
-            duration = 260
-            interpolator = DecelerateInterpolator(1.6f)
+            duration = 380
+            interpolator = SpringInterpolator(380, 0.74f)
             addUpdateListener {
                 indicatorLeft = it.animatedValue as Float
                 pill.x = indicatorLeft

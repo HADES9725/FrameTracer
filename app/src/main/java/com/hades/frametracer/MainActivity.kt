@@ -15,6 +15,7 @@ import android.provider.OpenableColumns
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
@@ -73,7 +74,19 @@ class FrameAdapter(
         val vis = visible[position]
         holder.mask.visibility = if (vis) View.GONE else View.VISIBLE
         holder.mark.visibility = if (vis) View.GONE else View.VISIBLE
-        holder.currentBar.visibility = if (position == currentIndexProvider()) View.VISIBLE else View.GONE
+        val isCurrent = position == currentIndexProvider()
+        if (isCurrent) {
+            if (holder.currentBar.visibility != View.VISIBLE) {
+                holder.currentBar.visibility = View.VISIBLE
+                holder.currentBar.alpha = 0f
+                holder.currentBar.scaleX = 0.35f
+                holder.currentBar.animate().alpha(1f).scaleX(1f).setDuration(240)
+                    .setInterpolator(SpringInterpolator(240, 0.58f)).start()
+            }
+        } else {
+            holder.currentBar.animate().cancel()
+            holder.currentBar.visibility = View.GONE
+        }
         holder.indexText.text = "$position"
         holder.itemView.setOnClickListener { onToggle(position) }
     }
@@ -484,7 +497,19 @@ class MainActivity : AppCompatActivity() {
 
     private fun showFrame(index: Int) {
         if (index !in framePaths.indices) return
+        val old = currentIndex
+        val dir = when {
+            old == index -> 0
+            index > old -> 1
+            else -> -1
+        }
         currentIndex = index
+        // 连播时不做逐帧列表重绑与轨道滚动，避免 12fps 播放被 RecyclerView 布局拖卡
+        if (old != index && !isPlaying) {
+            if (old in framePaths.indices) adapter.notifyItemChanged(old)
+            adapter.notifyItemChanged(index)
+            scrollTimelineTo(index, smooth = true)
+        }
         val path = framePaths[index]
         val mirror = mirrored
         loadJob?.cancel()
@@ -499,12 +524,27 @@ class MainActivity : AppCompatActivity() {
             }
             withContext(Dispatchers.Main) {
                 traceView.setBitmap(bmp, keepTransform = true)
+                var restored = false
                 pendingTransform?.let { snap ->
                     traceView.applySnapshot(snap)
                     pendingTransform = null
+                    restored = true
                 }
-                adapter.notifyDataSetChanged()
+                if (restored) traceView.animateFrameIn(0)
+                else if (dir != 0 && !isPlaying) traceView.animateFrameIn(dir)
+                if (!isPlaying) adapter.notifyDataSetChanged()
             }
+        }
+    }
+
+    /** 缩略图轨道跟着当前帧滚：手动切帧平滑滚，连播时直接跳防抖 */
+    private fun scrollTimelineTo(index: Int, smooth: Boolean) {
+        val target = (index - 1).coerceAtLeast(0)
+        timeline.post {
+            if (timeline.visibility != View.VISIBLE) return@post
+            val lm = timeline.layoutManager as? LinearLayoutManager ?: return@post
+            if (smooth) timeline.smoothScrollToPosition(target)
+            else lm.scrollToPositionWithOffset(target, 0)
         }
     }
 
@@ -550,15 +590,33 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun stopPlayback() {
+        val wasPlaying = isPlaying
         isPlaying = false
         playBtn.text = "播放"
         handler.removeCallbacks(playRunnable)
+        // 暂停后把缩略图轨道同步回当前帧（连播期间跳过了逐帧刷新）
+        if (wasPlaying) {
+            adapter.notifyDataSetChanged()
+            scrollTimelineTo(currentIndex, smooth = false)
+        }
     }
 
-    private fun refreshBars() {
+    private fun refreshBars(animate: Boolean = false) {
         val hide = isLocked || uiHidden
-        topBar.visibility = if (hide) View.GONE else View.VISIBLE
-        bottomBar.visibility = if (hide) View.GONE else View.VISIBLE
+        if (!animate) {
+            topBar.animate().cancel()
+            bottomBar.animate().cancel()
+            topBar.visibility = if (hide) View.GONE else View.VISIBLE
+            bottomBar.visibility = if (hide) View.GONE else View.VISIBLE
+            topBar.alpha = 1f
+            bottomBar.alpha = 1f
+            topBar.translationY = 0f
+            bottomBar.translationY = 0f
+            GlassMotion.breathe(floatingBtn, hide)
+            return
+        }
+        GlassMotion.showBars(!hide, topBar, bottomBar)
+        GlassMotion.breathe(floatingBtn, hide)
     }
 
     private fun toggleUiHidden() {
@@ -567,12 +625,13 @@ class MainActivity : AppCompatActivity() {
         traceView.setLocked(isLocked)
         lockBtn.text = if (isLocked) "解锁" else "锁定"
         stopPlayback()
-        refreshBars()
+        refreshBars(animate = true)
         if (uiHidden) {
             setMaxBrightness()
             enterImmersive()
             Toast.makeText(this, "UI 已隐藏 · 五指轻点或悬浮键恢复", Toast.LENGTH_LONG).show()
         } else {
+            resetBrightness()
             setStatus("UI 已显示 · ${framePaths.size} 帧")
         }
     }
@@ -587,12 +646,13 @@ class MainActivity : AppCompatActivity() {
         stopPlayback()
         traceView.setLocked(value)
         lockBtn.text = if (value) "解锁" else "锁定"
-        refreshBars()
+        refreshBars(animate = true)
         if (value) {
             setMaxBrightness()
             enterImmersive()
             Toast.makeText(this, "已锁定 · 双击屏幕解锁", Toast.LENGTH_LONG).show()
         } else {
+            resetBrightness()
             setStatus("已解锁 · ${framePaths.size} 帧")
         }
     }
@@ -600,6 +660,13 @@ class MainActivity : AppCompatActivity() {
     private fun setMaxBrightness() {
         val lp = window.attributes
         lp.screenBrightness = 1.0f
+        window.attributes = lp
+    }
+
+    /** 退出锁定 / 隐藏界面时把窗口亮度交还给系统，不长期霸占最高亮度 */
+    private fun resetBrightness() {
+        val lp = window.attributes
+        lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         window.attributes = lp
     }
 
@@ -660,6 +727,7 @@ class MainActivity : AppCompatActivity() {
             presetModeBtn.visibility = View.GONE
             exitPresetBtn.visibility = View.GONE
         } else {
+            val wasHidden = presetModeBtn.visibility != View.VISIBLE
             presetModeBtn.visibility = View.VISIBLE
             exitPresetBtn.visibility = View.VISIBLE
             presetModeBtn.text = if (transformLocked) "编辑" else "使用"
@@ -669,6 +737,12 @@ class MainActivity : AppCompatActivity() {
             presetModeBtn.setTextColor(
                 if (transformLocked) getColor(R.color.os_content_primary) else getColor(R.color.os_on_secondary)
             )
+            if (wasHidden) {
+                GlassMotion.popIn(presetModeBtn, 40)
+                GlassMotion.popIn(exitPresetBtn, 80)
+            } else {
+                GlassMotion.bounce(presetModeBtn, 0.92f)
+            }
         }
     }
 
@@ -705,8 +779,7 @@ class MainActivity : AppCompatActivity() {
         okBtn.applyPressEffect()
         cancelBtn.applyPressEffect()
 
-        val dialog = Dialog(this, R.style.Theme_FrameTracer_Dialog)
-        dialog.setContentView(view)
+        val dialog = MiuixDialog(this, view)
         cancelBtn.setOnClickListener { dialog.dismiss() }
         okBtn.setOnClickListener {
             val typed = edit.text.toString().trim()
@@ -760,8 +833,7 @@ class MainActivity : AppCompatActivity() {
         val saveBtn = view.findViewById<Button>(R.id.presetSaveCurrent)
         val exitBtn = view.findViewById<Button>(R.id.presetExit)
 
-        val dialog = Dialog(this, R.style.Theme_FrameTracer_Dialog)
-        dialog.setContentView(view)
+        val dialog = MiuixDialog(this, view)
 
         fun render() {
             list.removeAllViews()
@@ -948,8 +1020,7 @@ class MainActivity : AppCompatActivity() {
         val list = view.findViewById<LinearLayout>(R.id.recentList)
         val empty = view.findViewById<TextView>(R.id.recentEmpty)
         val closeBtn = view.findViewById<Button>(R.id.recentClose)
-        val dialog = Dialog(this, R.style.Theme_FrameTracer_Dialog)
-        dialog.setContentView(view)
+        val dialog = MiuixDialog(this, view)
 
         fun render() {
             list.removeAllViews()
@@ -999,14 +1070,22 @@ class MainActivity : AppCompatActivity() {
         animateDialogIn(view, dialog)
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (isLocked || uiHidden) setMaxBrightness()
+    }
+
     override fun onPause() {
         super.onPause()
         recordRecentProject(force = true)
+        // 退到后台先把最高亮度归还系统；回来时若仍锁定再恢复全亮
+        resetBrightness()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         stopPlayback()
+        GlassMotion.breathe(floatingBtn, false)
         job.cancel()
     }
 }
