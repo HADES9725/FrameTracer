@@ -11,16 +11,25 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FrameTracer">
 
+        <!-- 小米深色模式适配：避免系统强制反色 -->
+        <meta-data android:name="force_dark_google" android:value="true" />
+
         <activity
-            android:name=".MainActivity"
+            android:name=".LibraryActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
             android:exported="true"
-            android:launchMode="singleTask">
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
+            android:exported="false"
+            android:launchMode="singleTask" />
     </application>
 
 </manifest>

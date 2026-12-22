@@ -29,10 +29,15 @@ class MiSwitch @JvmOverloads constructor(
     private val inset = dp(4f).toFloat()
     private val trackRect = RectF()
 
-    private val trackOff = Color.parseColor("#505050")
-    private val trackOn = Color.parseColor("#277AF7")
+    private val trackOff: Int get() = context.getColor(R.color.os_secondary)
+    private val trackOn: Int get() = context.getColor(R.color.os_accent)
     private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#33000000") }
+    private val thumbEdgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1f
+        color = Color.parseColor("#33000000")
+    }
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     var isChecked: Boolean = false
@@ -72,9 +77,13 @@ class MiSwitch @JvmOverloads constructor(
         val cx = trackRect.left + inset + thumbR + (trackW - 2 * inset - 2 * thumbR) * t
         val cy = trackRect.centerY()
         val r = thumbR * pressScale
-        // 柔和阴影
+        // 柔和阴影 + 浅色下提升对比的细描边
         canvas.drawCircle(cx, cy + dp(1f), r, shadowPaint)
         canvas.drawCircle(cx, cy, r, thumbPaint)
+        if (!ThemePrefs.isDark(context)) {
+            thumbEdgePaint.strokeWidth = dp(0.8f).toFloat()
+            canvas.drawCircle(cx, cy, r, thumbEdgePaint)
+        }
     }
 
     private fun blend(c1: Int, c2: Int, t: Float): Int {
@@ -88,6 +97,7 @@ class MiSwitch @JvmOverloads constructor(
     private fun animateThumb(on: Boolean) {
         animator?.cancel()
         val target = if (on) 1f else 0f
+        if (ThemePrefs.reducedMotion(context)) { thumbPos = target; invalidate(); return }
         animator = ValueAnimator.ofFloat(thumbPos, target).apply {
             duration = 200
             interpolator = DecelerateInterpolator(1.6f)

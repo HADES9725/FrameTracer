@@ -46,20 +46,6 @@ import java.util.Locale
 
 private data class CanvasPreset(val name: String, val transform: TransformSnapshot)
 
-/** 最近描绘项目缓存（视频 + 画布位置 + 隐藏帧 + 播放参数） */
-private data class RecentProject(
-    val uri: String,
-    val name: String,
-    val fps: Int,
-    val playFps: Int,
-    val mirrored: Boolean,
-    val activePresetName: String?,
-    val transform: TransformSnapshot?,
-    val transformLocked: Boolean,
-    val currentIndex: Int,
-    val visible: List<Boolean>,
-    val updatedAt: Long
-)
 
 class FrameAdapter(
     private val thumbs: MutableList<Bitmap>,
@@ -127,6 +113,8 @@ class MainActivity : AppCompatActivity() {
     private var transformLocked = false
     private var currentVideoUri: Uri? = null
     private var pendingTransform: TransformSnapshot? = null
+    private var isLoading = false
+    private var lastRecordAt = 0L
 
     private val job = SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.Main + job)
@@ -148,6 +136,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemePrefs.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -192,7 +181,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
         findViewById<Button>(R.id.brightBtn).setOnClickListener { setMaxBrightness() }
-        findViewById<Button>(R.id.settingsBtn).setOnClickListener { showSettings() }
+        findViewById<Button>(R.id.settingsBtn).setOnClickListener {
+            showSettingsDialog { playFpsEdit.setText(it.toString()); applyPrefsToView() }
+        }
+        findViewById<Button>(R.id.backLibraryBtn).setOnClickListener { backToLibrary() }
         mirrorBtn.setOnClickListener {
             mirrored = !mirrored
             mirrorBtn.text = if (mirrored) "镜像开" else "镜像"
@@ -206,7 +198,10 @@ class MainActivity : AppCompatActivity() {
         recentBtn.setOnClickListener { showRecentDialog() }
 
         floatingBtn.setOnClickListener { toggleUiHidden(); Toast.makeText(this, if (uiHidden) "UI 已隐藏" else "UI 已显示", Toast.LENGTH_SHORT).show() }
-        floatingBtn.setOnLongClickListener { showSettings(); true }
+        floatingBtn.setOnLongClickListener {
+            showSettingsDialog { playFpsEdit.setText(it.toString()); applyPrefsToView() }
+            true
+        }
 
         // Miuix 按压反馈：所有按钮 + 悬浮键（缩略图由 RecyclerView 单独处理）
         applyPressEffectTo(
@@ -214,16 +209,61 @@ class MainActivity : AppCompatActivity() {
             findViewById(R.id.prevBtn), findViewById(R.id.nextBtn),
             lockBtn, findViewById(R.id.resetBtn), findViewById(R.id.brightBtn),
             findViewById(R.id.settingsBtn), mirrorBtn, floatingBtn,
-            presetBtn, presetModeBtn, exitPresetBtn, resumeBtn, recentBtn
+            presetBtn, presetModeBtn, exitPresetBtn, resumeBtn, recentBtn,
+            findViewById(R.id.backLibraryBtn)
         )
 
         loadSettings()
         applyPrefsToView()
         refreshBars()
         enterImmersive()
-        if (loadRecentProjects().isNotEmpty()) {
+        if (savedInstanceState == null) handleIntent(intent)
+        if (loadRecentProjects().isNotEmpty() && currentVideoUri == null) {
             setStatus("点「上次」一键恢复上次项目 · 或「最近」查看历史")
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent) {
+        val importStr = intent.getStringExtra("import_uri")
+        val projectUri = intent.getStringExtra("project_uri")
+        val shouldRestore = intent.getBooleanExtra("restore", false)
+        intent.removeExtra("import_uri")
+        intent.removeExtra("project_uri")
+        intent.removeExtra("restore")
+        extractJob?.cancel()
+        val importUri = importStr?.let { runCatching { Uri.parse(it) }.getOrNull() }
+        if (importUri != null) {
+            extractFrames(importUri)
+            return
+        }
+        if (projectUri != null && shouldRestore) {
+            val p = loadRecentProjects().firstOrNull { it.uri == projectUri }
+            if (p != null) {
+                loadRecentProject(p)
+            } else {
+                val uri = runCatching { Uri.parse(projectUri) }.getOrNull()
+                if (uri != null) {
+                    Toast.makeText(this, "项目记录已失效，正在重新拆帧…", Toast.LENGTH_SHORT).show()
+                    extractFrames(uri)
+                }
+            }
+        }
+    }
+
+    private fun backToLibrary() {
+        recordRecentProject(force = true)
+        stopPlayback()
+        val intent = Intent(this, LibraryActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        startActivity(intent)
+        GlassMotion.backActivity(this)
+        finish()
     }
 
     // ---------- 设置持久化 ----------
@@ -237,67 +277,6 @@ class MainActivity : AppCompatActivity() {
         floatingBtn.visibility = if (prefs.getBoolean("floating", true)) View.VISIBLE else View.GONE
     }
 
-    private fun showSettings() {
-        val view = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null)
-        val seek = view.findViewById<MiSlider>(R.id.playFpsSeek)
-        val value = view.findViewById<TextView>(R.id.playFpsValue)
-        val swFive = view.findViewById<MiSwitch>(R.id.swFiveFinger)
-        val swFour = view.findViewById<MiSwitch>(R.id.swFourSwipe)
-        val swFloat = view.findViewById<MiSwitch>(R.id.swFloating)
-
-        val fps = readPlayFps()
-        seek.max = 29
-        seek.setProgressQuiet(fps - 1)
-        value.text = "$fps fps"
-        seek.valueFormatter = { "${it + 1} fps" }
-        seek.onValueChangeListener = { value.text = "${it + 1} fps" }
-        swFive.setCheckedQuiet(prefs.getBoolean("five_finger", true))
-        swFour.setCheckedQuiet(prefs.getBoolean("four_swipe", true))
-        swFloat.setCheckedQuiet(prefs.getBoolean("floating", true))
-
-        // 整行可点（点文字也能切开关）
-        listOf(
-            R.id.rowFive to swFive,
-            R.id.rowFour to swFour,
-            R.id.rowFloat to swFloat
-        ).forEach { (rowId, sw) ->
-            view.findViewById<View>(rowId).setOnClickListener { sw.isChecked = !sw.isChecked }
-        }
-
-        // 保存/取消按钮按压动效
-        val saveBtn = view.findViewById<Button>(R.id.dialogSave)
-        val cancelBtn = view.findViewById<Button>(R.id.dialogCancel)
-        saveBtn.applyPressEffect()
-        cancelBtn.applyPressEffect()
-
-        val dialog = Dialog(this, R.style.Theme_FrameTracer_Dialog)
-        dialog.setContentView(view)
-        view.findViewById<Button>(R.id.dialogSave).setOnClickListener {
-            prefs.edit()
-                .putInt("play_fps", seek.progress + 1)
-                .putBoolean("five_finger", swFive.isChecked)
-                .putBoolean("four_swipe", swFour.isChecked)
-                .putBoolean("floating", swFloat.isChecked)
-                .apply()
-            playFpsEdit.setText((seek.progress + 1).toString())
-            applyPrefsToView()
-            Toast.makeText(this, "设置已保存", Toast.LENGTH_SHORT).show()
-            dialog.dismiss()
-        }
-        view.findViewById<Button>(R.id.dialogCancel).setOnClickListener { dialog.dismiss() }
-        dialog.show()
-        dialog.window?.let { w ->
-            val dm = android.util.DisplayMetrics()
-            @Suppress("DEPRECATION")
-            w.windowManager.defaultDisplay.getMetrics(dm)
-            w.setLayout((dm.widthPixels * 0.86f).toInt().coerceAtMost(1000), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-        // 对话框进入动效：淡入 + 轻微放大
-        view.scaleX = 0.94f; view.scaleY = 0.94f; view.alpha = 0f
-        view.animate().scaleX(1f).scaleY(1f).alpha(1f)
-            .setDuration(250).setInterpolator(android.view.animation.DecelerateInterpolator(1.5f)).start()
-    }
-
     private fun readFps(): Int = fpsEdit.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: 12
     private fun readPlayFps(): Int = playFpsEdit.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: 12
 
@@ -307,7 +286,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun extractFrames(uri: Uri, restore: RecentProject? = null) {
         stopPlayback()
-        currentVideoUri = uri
+        isLoading = true
+        extractJob?.cancel()
         try {
             contentResolver.takePersistableUriPermission(
                 uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -316,10 +296,11 @@ class MainActivity : AppCompatActivity() {
         activePresetName = null
         prefs.edit().remove("active_preset").apply()
         pendingTransform = null
-        setTransformLocked(false)
+        transformLocked = false
+        traceView.setTransformLocked(false)
+        updatePresetModeBtn()
         traceView.resetTransform()
         val fps = restore?.fps ?: readFps()
-        extractJob?.cancel()
         extractJob = scope.launch(Dispatchers.IO) {
             val mime = try { contentResolver.getType(uri) } catch (_: Exception) { null }
             if (mime?.startsWith("image/") == true) {
@@ -331,6 +312,7 @@ class MainActivity : AppCompatActivity() {
                     frameVisible.clear()
                     thumbnails.clear()
                     adapter.notifyDataSetChanged()
+                    currentVideoUri = uri
                     setStatus("正在载入图片…")
                 }
                 val src = try {
@@ -357,15 +339,18 @@ class MainActivity : AppCompatActivity() {
                         setTransformLocked(restore?.transformLocked ?: false)
                         showFrame(0)
                         setStatus("完成 · 1 张图片 · 调好位置后点「锁定」或「位置」")
+                        isLoading = false
                         recordRecentProject()
                     }
                     scaled.recycle()
                 } else {
                     withContext(Dispatchers.Main) {
+                        isLoading = false
                         setStatus("图片读取失败")
                         Toast.makeText(this@MainActivity, "图片读取失败", Toast.LENGTH_SHORT).show()
                     }
                 }
+                isLoading = false
                 return@launch
             }
             val retriever = MediaMetadataRetriever()
@@ -388,6 +373,7 @@ class MainActivity : AppCompatActivity() {
                     frameVisible.clear()
                     thumbnails.clear()
                     adapter.notifyDataSetChanged()
+                    currentVideoUri = uri
                 }
 
                 for (i in 0 until total) {
@@ -411,6 +397,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 withContext(Dispatchers.Main) {
+                    isLoading = false
                     if (restore != null) {
                         fpsEdit.setText(restore.fps.toString())
                         playFpsEdit.setText(restore.playFps.toString())
@@ -444,6 +431,7 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this@MainActivity, "拆帧失败：${e.message}", Toast.LENGTH_LONG).show()
                 }
             } finally {
+                isLoading = false
                 try { retriever.release() } catch (_: Exception) {}
             }
         }
@@ -693,16 +681,7 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss()
             onConfirm(typed)
         }
-        dialog.show()
-        dialog.window?.let { w ->
-            val dm = android.util.DisplayMetrics()
-            @Suppress("DEPRECATION")
-            w.windowManager.defaultDisplay.getMetrics(dm)
-            w.setLayout((dm.widthPixels * 0.86f).toInt().coerceAtMost(1000), ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-        view.scaleX = 0.94f; view.scaleY = 0.94f; view.alpha = 0f
-        view.animate().scaleX(1f).scaleY(1f).alpha(1f)
-            .setDuration(250).setInterpolator(android.view.animation.DecelerateInterpolator(1.5f)).start()
+        GlassMotion.animateDialog(view, dialog)
         edit.requestFocus()
     }
 
@@ -734,16 +713,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun animateDialogIn(view: View, dialog: Dialog) {
-        dialog.show()
-        dialog.window?.let { w ->
-            val dm = android.util.DisplayMetrics()
-            @Suppress("DEPRECATION")
-            w.windowManager.defaultDisplay.getMetrics(dm)
-            w.setLayout((dm.widthPixels * 0.86f).toInt().coerceAtMost(1000), ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-        view.scaleX = 0.94f; view.scaleY = 0.94f; view.alpha = 0f
-        view.animate().scaleX(1f).scaleY(1f).alpha(1f)
-            .setDuration(250).setInterpolator(android.view.animation.DecelerateInterpolator(1.5f)).start()
+        GlassMotion.animateDialog(view, dialog)
     }
 
     private fun showPresetDialog() {
@@ -861,71 +831,9 @@ class MainActivity : AppCompatActivity() {
         animateDialogIn(view, dialog)
     }
 
-    // ---------- 最近项目缓存（最多 8 条） ----------
-    private fun loadRecentProjects(): MutableList<RecentProject> {
-        val raw = prefs.getString("recent_projects", "[]") ?: "[]"
-        val arr = runCatching { JSONArray(raw) }.getOrNull() ?: return mutableListOf()
-        val result = mutableListOf<RecentProject>()
-        for (i in 0 until arr.length()) {
-            val obj = arr.optJSONObject(i) ?: continue
-            val uri = obj.optString("uri", "")
-            if (uri.isEmpty()) continue
-            val t = obj.optJSONArray("transform")
-            val snap = if (t != null && t.length() == 3) {
-                TransformSnapshot(
-                    t.getDouble(0).toFloat(),
-                    t.getDouble(1).toFloat(),
-                    t.getDouble(2).toFloat()
-                )
-            } else null
-            val vis = obj.optJSONArray("visible")
-            val visible = if (vis != null) {
-                (0 until vis.length()).map { vis.optBoolean(it, true) }
-            } else emptyList()
-            result.add(RecentProject(
-                uri = uri,
-                name = obj.optString("name", "未命名视频"),
-                fps = obj.optInt("fps", 12),
-                playFps = obj.optInt("play_fps", 12),
-                mirrored = obj.optBoolean("mirrored", false),
-                activePresetName = obj.optString("active_preset", "").ifEmpty { null },
-                transform = snap,
-                transformLocked = obj.optBoolean("transform_locked", false),
-                currentIndex = obj.optInt("current_index", 0),
-                visible = visible,
-                updatedAt = obj.optLong("updated_at", 0L)
-            ))
-        }
-        return result
-    }
-
-    private fun saveRecentProjects(list: List<RecentProject>) {
-        val arr = JSONArray()
-        list.take(8).forEach { p ->
-            val obj = JSONObject()
-            obj.put("uri", p.uri)
-            obj.put("name", p.name)
-            obj.put("fps", p.fps)
-            obj.put("play_fps", p.playFps)
-            obj.put("mirrored", p.mirrored)
-            obj.put("active_preset", p.activePresetName ?: "")
-            obj.put("transform_locked", p.transformLocked)
-            obj.put("current_index", p.currentIndex)
-            obj.put("updated_at", p.updatedAt)
-            p.transform?.let { t ->
-                val v = JSONArray()
-                v.put(t.scaleRatio.toDouble())
-                v.put(t.cxRatio.toDouble())
-                v.put(t.cyRatio.toDouble())
-                obj.put("transform", v)
-            }
-            val vis = JSONArray()
-            p.visible.forEach { vis.put(it) }
-            obj.put("visible", vis)
-            arr.put(obj)
-        }
-        prefs.edit().putString("recent_projects", arr.toString()).apply()
-    }
+    // ---------- 最近项目缓存（最多 8 条，交由 ProjectStore 与库页共享） ----------
+    private fun loadRecentProjects(): MutableList<RecentProject> = ProjectStore.load(this)
+    private fun saveRecentProjects(list: List<RecentProject>) = ProjectStore.save(this, list)
 
     private fun queryDisplayName(uri: Uri): String? {
         return try {
@@ -936,14 +844,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** 记录/更新当前项目到缓存（按 uri 去重，最新的排最前，最多 8 条） */
-    private fun recordRecentProject() {
+    private fun recordRecentProject(force: Boolean = false) {
+        if (isLoading) return
         val uri = currentVideoUri ?: return
+        val now = System.currentTimeMillis()
+        if (!force && now - lastRecordAt < 500L) return
+        lastRecordAt = now
         val uriStr = uri.toString()
         val name = queryDisplayName(uri) ?: uri.lastPathSegment ?: "未命名视频"
         val snap = traceView.snapshot()
+        val old = loadRecentProjects().firstOrNull { it.uri == uriStr }
         val project = RecentProject(
             uri = uriStr,
-            name = name,
+            name = if (old?.customName == true) old.name else name,
             fps = readFps(),
             playFps = readPlayFps(),
             mirrored = mirrored,
@@ -952,11 +865,21 @@ class MainActivity : AppCompatActivity() {
             transformLocked = transformLocked,
             currentIndex = currentIndex,
             visible = frameVisible.toList(),
-            updatedAt = System.currentTimeMillis()
+            updatedAt = now,
+            thumbPath = null,
+            frameCount = framePaths.size,
+            customName = old?.customName ?: false
         )
-        val all = loadRecentProjects().filterNot { it.uri == uriStr }.toMutableList()
-        all.add(0, project)
-        saveRecentProjects(all)
+        ProjectStore.upsert(this, project)
+        val framePath = framePaths.getOrNull(currentIndex)
+        if (framePath != null) {
+            scope.launch(Dispatchers.IO) {
+                val thumb = ProjectStore.saveThumbFromFile(this@MainActivity, uriStr, framePath)
+                if (thumb != null) withContext(Dispatchers.Main) {
+                    ProjectStore.updateThumb(this@MainActivity, uriStr, thumb)
+                }
+            }
+        }
     }
 
     private fun resumeLastProject() {
@@ -1042,12 +965,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        recordRecentProject()
+        recordRecentProject(force = true)
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        recordRecentProject()
         stopPlayback()
         job.cancel()
     }

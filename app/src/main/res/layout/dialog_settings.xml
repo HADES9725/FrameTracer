@@ -5,7 +5,6 @@
     android:orientation="vertical"
     android:background="@drawable/bg_dialog_sheet">
 
-    <!-- 标题栏 -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -24,7 +23,7 @@
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
         android:paddingBottom="14dp"
-        android:text="手势、悬浮键与播放速度"
+        android:text="外观 · 手势 · 悬浮键与播放速度"
         android:textColor="@color/os_content_tertiary"
         android:textSize="13sp" />
 
@@ -42,19 +41,137 @@
             android:paddingEnd="16dp"
             android:paddingBottom="8dp">
 
-            <!-- 分组标题：播放 -->
+            <!-- 外观 -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingStart="8dp"
-                android:paddingTop="10dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="8dp"
+                android:text="外观与材质"
+                android:textColor="@color/os_accent_on_container"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_settings_card"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="主题模式"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="16sp" />
+
+                <com.hades.frametracer.MiSegmented
+                    android:id="@+id/segTheme"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_segment_group" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@color/os_divider" />
+
+                <LinearLayout
+                    android:id="@+id/rowGlass"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_settings_row">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="柔光玻璃"
+                            android:textColor="@color/os_content_primary"
+                            android:textSize="16sp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="光感折射与点按流光 · 关闭则用轻透磨砂"
+                            android:textColor="@color/os_content_tertiary"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                    <com.hades.frametracer.MiSwitch
+                        android:id="@+id/swGlass"
+                        android:layout_width="52dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="10dp" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/os_divider" />
+
+                <LinearLayout
+                    android:id="@+id/rowMotion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_settings_row">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="灵动动效"
+                            android:textColor="@color/os_content_primary"
+                            android:textSize="16sp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="入场、按压回弹与流光过渡"
+                            android:textColor="@color/os_content_tertiary"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                    <com.hades.frametracer.MiSwitch
+                        android:id="@+id/swMotion"
+                        android:layout_width="52dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="10dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 播放 -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="8dp"
+                android:paddingTop="20dp"
                 android:paddingBottom="8dp"
                 android:text="播放"
                 android:textColor="@color/os_accent_on_container"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <!-- 卡片：播放帧率滑块 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -92,10 +209,10 @@
                     android:id="@+id/playFpsSeek"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:layout_marginTop="6dp" />
+                    android:layout_marginTop="22dp" />
             </LinearLayout>
 
-            <!-- 分组标题：手势与悬浮键 -->
+            <!-- 手势与悬浮键 -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -107,14 +224,12 @@
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <!-- 卡片：三个开关行 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_settings_card">
 
-                <!-- 五指轻点 -->
                 <LinearLayout
                     android:id="@+id/rowFive"
                     android:layout_width="match_parent"
@@ -150,7 +265,6 @@
                             android:text="五指轻点"
                             android:textColor="@color/os_content_primary"
                             android:textSize="16sp" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -173,7 +287,6 @@
                     android:layout_marginStart="64dp"
                     android:background="@color/os_divider" />
 
-                <!-- 四指滑动 -->
                 <LinearLayout
                     android:id="@+id/rowFour"
                     android:layout_width="match_parent"
@@ -209,7 +322,6 @@
                             android:text="四指左右滑"
                             android:textColor="@color/os_content_primary"
                             android:textSize="16sp" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -232,7 +344,6 @@
                     android:layout_marginStart="64dp"
                     android:background="@color/os_divider" />
 
-                <!-- 悬浮键 -->
                 <LinearLayout
                     android:id="@+id/rowFloat"
                     android:layout_width="match_parent"
@@ -268,7 +379,6 @@
                             android:text="悬浮键"
                             android:textColor="@color/os_content_primary"
                             android:textSize="16sp" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -298,7 +408,6 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- 按钮栏 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

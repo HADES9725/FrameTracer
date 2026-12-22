@@ -13,6 +13,7 @@ fun View.applyPressEffect(scaleDown: Float = 0.96f) {
     val pressInterpolator = DecelerateInterpolator(1.5f)
     val releaseInterpolator = OvershootInterpolator(1.2f)
     setOnTouchListener { v, event ->
+        if (ThemePrefs.reducedMotion(v.context)) return@setOnTouchListener false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 v.animate().cancel()

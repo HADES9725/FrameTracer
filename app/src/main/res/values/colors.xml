@@ -1,35 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ============ Miuix / HyperOS 官方深色 token（来自 compose-miuix-ui/miuix Colors.kt） ============ -->
-    <!-- 背景 #242424 深灰（不是纯黑）；surface 才退到纯黑 -->
-    <color name="os_surface_page">#FF242424</color>
-    <color name="os_surface">#FF000000</color>
-    <!-- 卡片：surfaceVariant/high 用 #242424，最高层 #2D2D2D -->
-    <color name="os_surface_card">#FF242424</color>
-    <color name="os_surface_card_2">#FF2D2D2D</color>
-    <color name="os_surface_glass">#F2242424</color>
-    <!-- 文字层级：90% / 80% / 50% 白 -->
-    <color name="os_content_primary">#E6FFFFFF</color>
-    <color name="os_content_secondary">#CCFFFFFF</color>
-    <color name="os_content_tertiary">#80FFFFFF</color>
-    <!-- 主色：暗色 #277AF7；按压 #0073DD -->
-    <color name="os_accent">#FF277AF7</color>
-    <color name="os_accent_pressed">#FF0073DD</color>
-    <color name="os_accent_container">#FF2B3B54</color>
-    <color name="os_accent_on_container">#FF4788FF</color>
-    <color name="os_orange">#FFFF6900</color>
-    <!-- 分隔线 #393939；描边 #404040 -->
-    <color name="os_divider">#FF393939</color>
-    <color name="os_outline">#FF404040</color>
-    <!-- 按压态：Miuix 靠底色加深（白 8%），无硬描边 -->
-    <color name="os_pressed">#14FFFFFF</color>
-    <color name="os_pressed_accent">#FF0073DD</color>
-    <!-- 滑轨底 15% 白 -->
-    <color name="os_slider_bg">#26FFFFFF</color>
-    <!-- 次级按钮底 -->
-    <color name="os_secondary">#FF505050</color>
+    <!-- ============ Miuix 浅色 token（默认 / 浅色模式） ============ -->
+    <color name="os_surface_page">#FFF7F7F7</color>
+    <color name="os_surface">#FFFFFFFF</color>
+    <color name="os_surface_card">#FFFFFFFF</color>
+    <color name="os_surface_card_2">#FFF0F0F0</color>
+    <color name="os_surface_glass">#E6FFFFFF</color>
+    <color name="os_surface_glass_strong">#F5FFFFFF</color>
+    <color name="os_content_primary">#E6000000</color>
+    <color name="os_content_secondary">#CC000000</color>
+    <color name="os_content_tertiary">#99000000</color>
+    <color name="os_accent">#FF3482FF</color>
+    <color name="os_accent_pressed">#FF1E6BE0</color>
+    <color name="os_accent_container">#FFE3EEFF</color>
+    <color name="os_accent_on_container">#FF1A5FC4</color>
+    <color name="os_orange">#FFC24100</color>
+    <color name="os_divider">#FFE0E0E0</color>
+    <color name="os_outline">#FFD4D4D4</color>
+    <color name="os_pressed">#0F000000</color>
+    <color name="os_pressed_accent">#FF1E6BE0</color>
+    <color name="os_slider_bg">#26000000</color>
+    <color name="os_secondary">#FFC4C4C4</color>
     <color name="os_on_secondary">#FFFFFFFF</color>
-    <!-- 统一圆角 16dp（Miuix ButtonDefaults/CardDefaults 真实值） -->
+    <color name="os_dim">#4D000000</color>
+
+    <!-- Liquid Glass / 柔光玻璃辅助 token（浅色） -->
+    <color name="os_glass_stroke">#FFE4E4E4</color>
+    <color name="os_glass_rim">#B3FFFFFF</color>
+    <color name="os_glass_shadow">#33000000</color>
+    <color name="os_ambient_a">#553482FF</color>
+    <color name="os_ambient_b">#458F7BFF</color>
+    <color name="os_ambient_c">#3AFFA24D</color>
+    <color name="os_placeholder">#FFE8E8E8</color>
+
     <dimen name="os_radius">16dp</dimen>
-    <dimen name="os_radius_sheet">24dp</dimen>
+    <dimen name="os_radius_sheet">28dp</dimen>
+    <dimen name="os_radius_glass">24dp</dimen>
 </resources>

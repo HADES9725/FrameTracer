@@ -28,17 +28,26 @@ class MiSlider @JvmOverloads constructor(
     private val thumbR = dp(10f).toFloat()
     private val bubbleH = dp(34f).toFloat()
 
-    private val fillColor = Color.parseColor("#277AF7")
-    private val trackColor = Color.parseColor("#26FFFFFF")
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#33000000") }
-    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fillColor }
-    private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = trackColor }
-    private val bubblePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#2D2D2D") }
+    private val bubblePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bubbleBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1f
+        color = Color.parseColor("#22000000")
+    }
     private val bubbleTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
         textSize = dp(13f).toFloat()
         textAlign = Paint.Align.CENTER
+    }
+
+    init {
+        fillPaint.color = context.getColor(R.color.os_accent)
+        trackPaint.color = context.getColor(R.color.os_slider_bg)
+        bubblePaint.color = context.getColor(R.color.os_surface_card_2)
+        bubbleTextPaint.color = context.getColor(R.color.os_content_primary)
     }
 
     var max: Int = 29
@@ -82,10 +91,13 @@ class MiSlider @JvmOverloads constructor(
             val tw = bubbleTextPaint.measureText(text)
             val bw = max(tw + dp(24f), dp(52f).toFloat())
             val bx = min(max(thumbX - bw / 2f, 4f), width - bw - 4f)
-            val by = cy - dp(52f)
+            val by = cy - dp(44f)
             bubblePaint.alpha = (bubbleAlpha * 255).toInt()
+            bubbleBorderPaint.alpha = (bubbleAlpha * 255).toInt()
             bubbleTextPaint.alpha = (bubbleAlpha * 255).toInt()
-            canvas.drawRoundRect(RectF(bx, by, bx + bw, by + bubbleH), dp(10f).toFloat(), dp(10f).toFloat(), bubblePaint)
+            val rect = RectF(bx, by, bx + bw, by + bubbleH)
+            canvas.drawRoundRect(rect, dp(10f).toFloat(), dp(10f).toFloat(), bubblePaint)
+            canvas.drawRoundRect(rect, dp(10f).toFloat(), dp(10f).toFloat(), bubbleBorderPaint)
             canvas.drawText(text, bx + bw / 2f, by + bubbleH / 2f + dp(5f), bubbleTextPaint)
         }
     }
@@ -104,6 +116,9 @@ class MiSlider @JvmOverloads constructor(
 
     private fun animateScale(target: Float, bubble: Float) {
         scaleAnimator?.cancel()
+        if (ThemePrefs.reducedMotion(context)) {
+            thumbScale = target; bubbleAlpha = bubble; invalidate(); return
+        }
         val startS = thumbScale
         val startB = bubbleAlpha
         scaleAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
