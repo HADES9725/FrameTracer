@@ -74,16 +74,15 @@
                     android:textSize="11sp" />
             </LinearLayout>
 
-            <Button
+            <ImageButton
                 android:id="@+id/cardMenuBtn"
                 android:layout_width="32dp"
                 android:layout_height="32dp"
-                android:minWidth="0dp"
-                android:padding="0dp"
-                android:background="@drawable/bg_glass_btn"
-                android:text="⋯"
-                android:textColor="@color/os_content_secondary"
-                android:textSize="18sp" />
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:background="@drawable/bg_icon_btn"
+                android:src="@drawable/ic_more"
+                android:contentDescription="项目操作" />
         </LinearLayout>
     </LinearLayout>
 </com.hades.frametracer.LiquidGlassLayout>

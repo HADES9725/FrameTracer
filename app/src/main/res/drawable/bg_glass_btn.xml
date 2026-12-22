@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- HyperOS 次要/文字按钮：常态透明，按压出现中性色胶囊（无描边、无阴影） -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="@color/os_pressed" />
-            <corners android:radius="@dimen/os_radius" />
+            <solid android:color="@color/os_surface_card_2" />
+            <corners android:radius="@dimen/os_radius_pill" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@android:color/transparent" />
-            <corners android:radius="@dimen/os_radius" />
+            <corners android:radius="@dimen/os_radius_pill" />
         </shape>
     </item>
 </selector>

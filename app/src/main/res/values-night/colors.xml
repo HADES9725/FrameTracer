@@ -3,10 +3,10 @@
     <!-- ============ Miuix / HyperOS 深色 token（compose-miuix-ui/miuix Colors.kt） ============ -->
     <color name="os_surface_page">#FF242424</color>
     <color name="os_surface">#FF000000</color>
-    <color name="os_surface_card">#FF242424</color>
-    <color name="os_surface_card_2">#FF2D2D2D</color>
-    <color name="os_surface_glass">#D9242424</color>
-    <color name="os_surface_glass_strong">#F02D2D2D</color>
+    <color name="os_surface_card">#FF2D2D2D</color>
+    <color name="os_surface_card_2">#FF393939</color>
+    <color name="os_surface_glass">#FF2D2D2D</color>
+    <color name="os_surface_glass_strong">#F0393939</color>
     <color name="os_content_primary">#E6FFFFFF</color>
     <color name="os_content_secondary">#CCFFFFFF</color>
     <color name="os_content_tertiary">#80FFFFFF</color>
@@ -15,8 +15,8 @@
     <color name="os_accent_container">#FF2B3B54</color>
     <color name="os_accent_on_container">#FF6BA6FF</color>
     <color name="os_orange">#FFFF6900</color>
-    <color name="os_divider">#FF393939</color>
-    <color name="os_outline">#FF404040</color>
+    <color name="os_divider">#FF454545</color>
+    <color name="os_outline">#FF4A4A4A</color>
     <color name="os_pressed">#14FFFFFF</color>
     <color name="os_pressed_accent">#FF0073DD</color>
     <color name="os_slider_bg">#26FFFFFF</color>
@@ -28,8 +28,8 @@
     <color name="os_glass_stroke">#24FFFFFF</color>
     <color name="os_glass_rim">#40FFFFFF</color>
     <color name="os_glass_shadow">#7A000000</color>
-    <color name="os_ambient_a">#3B277AF7</color>
-    <color name="os_ambient_b">#2A7C4DFF</color>
-    <color name="os_ambient_c">#24FF8A3D</color>
-    <color name="os_placeholder">#FF2E2E2E</color>
+    <color name="os_ambient_a">#1E277AF7</color>
+    <color name="os_ambient_b">#177C4DFF</color>
+    <color name="os_ambient_c">#14FF8A3D</color>
+    <color name="os_placeholder">#FF393939</color>
 </resources>

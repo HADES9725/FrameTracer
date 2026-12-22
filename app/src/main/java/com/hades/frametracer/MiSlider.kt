@@ -24,8 +24,8 @@ class MiSlider @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private fun dp(v: Float) = (v * density + 0.5f).toInt()
 
-    private val trackH = dp(4f).toFloat()
-    private val thumbR = dp(10f).toFloat()
+    private val trackH = dp(12f).toFloat()
+    private val thumbR = dp(9f).toFloat()
     private val bubbleH = dp(34f).toFloat()
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)

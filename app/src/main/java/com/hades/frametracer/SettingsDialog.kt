@@ -37,6 +37,27 @@ fun Activity.showSettingsDialog(onPlayFpsSaved: (Int) -> Unit = {}) {
     swFour.setCheckedQuiet(prefs.getBoolean("four_swipe", true))
     swFloat.setCheckedQuiet(prefs.getBoolean("floating", true))
 
+    // 画板底色预览（与 TraceView 共用 CanvasBgPainter，所见即所得）
+    val bgPreviews = listOf(
+        R.id.previewTheme to CanvasBgMode.THEME,
+        R.id.previewBlack to CanvasBgMode.BLACK,
+        R.id.previewGray to CanvasBgMode.GRAY,
+        R.id.previewGrid to CanvasBgMode.GRID,
+        R.id.previewChecker to CanvasBgMode.CHECKER
+    )
+    var chosenBg = CanvasBgMode.read(this)
+    fun refreshBgSelection() {
+        bgPreviews.forEach { (id, mode) ->
+            view.findViewById<CanvasBgPreview>(id).picked = mode == chosenBg
+        }
+    }
+    bgPreviews.forEach { (id, mode) ->
+        val p = view.findViewById<CanvasBgPreview>(id)
+        p.mode = mode
+        p.setOnClickListener { chosenBg = mode; refreshBgSelection() }
+    }
+    refreshBgSelection()
+
     listOf(
         R.id.rowGlass to swGlass,
         R.id.rowMotion to swMotion,
@@ -49,8 +70,8 @@ fun Activity.showSettingsDialog(onPlayFpsSaved: (Int) -> Unit = {}) {
 
     val saveBtn = view.findViewById<Button>(R.id.dialogSave)
     val cancelBtn = view.findViewById<Button>(R.id.dialogCancel)
-    saveBtn.applyPressEffect()
-    cancelBtn.applyPressEffect()
+    // 整棵设置树统一挂 Miuix 按压反馈（行 / 色板 / 按钮全部有按压缩放与高光）
+    view.applyGlassPressToTree()
 
     val dialog = Dialog(this, R.style.Theme_FrameTracer_Dialog)
     dialog.setContentView(view)
@@ -65,6 +86,7 @@ fun Activity.showSettingsDialog(onPlayFpsSaved: (Int) -> Unit = {}) {
             .putBoolean("five_finger", swFive.isChecked)
             .putBoolean("four_swipe", swFour.isChecked)
             .putBoolean("floating", swFloat.isChecked)
+            .putString(CanvasBgMode.PREF_KEY, chosenBg.key)
             .apply()
         if (themeChanged) ThemePrefs.setMode(this, newMode)
         onPlayFpsSaved(seek.progress + 1)

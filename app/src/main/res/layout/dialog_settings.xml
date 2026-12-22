@@ -14,8 +14,7 @@
         android:paddingBottom="6dp"
         android:text="设置"
         android:textColor="@color/os_content_primary"
-        android:textSize="24sp"
-        android:textStyle="bold" />
+        android:textSize="34sp" />
 
     <TextView
         android:layout_width="match_parent"
@@ -49,9 +48,8 @@
                 android:paddingTop="6dp"
                 android:paddingBottom="8dp"
                 android:text="外观与材质"
-                android:textColor="@color/os_accent_on_container"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="@color/os_content_tertiary"
+                android:textSize="13sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -160,6 +158,146 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- 画板背景 -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="8dp"
+                android:paddingTop="20dp"
+                android:paddingBottom="8dp"
+                android:text="画布与描摹"
+                android:textColor="@color/os_content_tertiary"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_settings_card"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="画板背景"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="导入画面之外的底色 · 蒙纸描摹时建议深色或网格"
+                    android:textColor="@color/os_content_tertiary"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:id="@+id/canvasBgRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+                        <com.hades.frametracer.CanvasBgPreview
+                            android:id="@+id/previewTheme"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="跟随主题"
+                            android:textColor="@color/os_content_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+                        <com.hades.frametracer.CanvasBgPreview
+                            android:id="@+id/previewBlack"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="纯黑"
+                            android:textColor="@color/os_content_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+                        <com.hades.frametracer.CanvasBgPreview
+                            android:id="@+id/previewGray"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="深灰"
+                            android:textColor="@color/os_content_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+                        <com.hades.frametracer.CanvasBgPreview
+                            android:id="@+id/previewGrid"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="网格"
+                            android:textColor="@color/os_content_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center_horizontal">
+                        <com.hades.frametracer.CanvasBgPreview
+                            android:id="@+id/previewChecker"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="透明格"
+                            android:textColor="@color/os_content_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- 播放 -->
             <TextView
                 android:layout_width="match_parent"
@@ -168,9 +306,8 @@
                 android:paddingTop="20dp"
                 android:paddingBottom="8dp"
                 android:text="播放"
-                android:textColor="@color/os_accent_on_container"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="@color/os_content_tertiary"
+                android:textSize="13sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -220,9 +357,8 @@
                 android:paddingTop="20dp"
                 android:paddingBottom="8dp"
                 android:text="手势与悬浮键"
-                android:textColor="@color/os_accent_on_container"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="@color/os_content_tertiary"
+                android:textSize="13sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -243,14 +379,14 @@
                     android:paddingTop="10dp"
                     android:paddingBottom="10dp">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="36dp"
                         android:layout_height="36dp"
-                        android:gravity="center"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
                         android:background="@drawable/bg_settings_icon"
-                        android:text="✋"
-                        android:textColor="@color/os_accent_on_container"
-                        android:textSize="17sp" />
+                        android:src="@drawable/ic_five_tap"
+                        android:contentDescription="五指轻点" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -303,11 +439,11 @@
                     <TextView
                         android:layout_width="36dp"
                         android:layout_height="36dp"
-                        android:gravity="center"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
                         android:background="@drawable/bg_settings_icon"
-                        android:text="↔"
-                        android:textColor="@color/os_accent_on_container"
-                        android:textSize="18sp" />
+                        android:src="@drawable/ic_swipe"
+                        android:contentDescription="四指左右滑" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -357,14 +493,14 @@
                     android:paddingTop="10dp"
                     android:paddingBottom="10dp">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="36dp"
                         android:layout_height="36dp"
-                        android:gravity="center"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
                         android:background="@drawable/bg_settings_icon"
-                        android:text="≡"
-                        android:textColor="@color/os_accent_on_container"
-                        android:textSize="18sp" />
+                        android:src="@drawable/ic_menu_on_container"
+                        android:contentDescription="悬浮键" />
 
                     <LinearLayout
                         android:layout_width="0dp"

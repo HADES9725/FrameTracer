@@ -8,100 +8,86 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <LinearLayout
+    <com.hades.frametracer.MaxWidthLayout
         android:id="@+id/libraryRoot"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingTop="40dp">
 
-        <!-- 顶部玻璃工具条 -->
-        <com.hades.frametracer.LiquidGlassLayout
+        <!-- HyperOS 大标题栏：无卡片、无描边、圆形图标按钮 -->
+        <LinearLayout
             android:id="@+id/headerGlass"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="16dp"
-            android:padding="12dp">
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="20dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:gravity="center"
-                    android:background="@drawable/bg_settings_icon"
-                    android:text="◈"
-                    android:textColor="@color/os_accent_on_container"
-                    android:textSize="20sp" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="12dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="逐帧描摹台"
-                        android:textColor="@color/os_content_primary"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="FRAMETRACER · 创作库"
-                        android:textColor="@color/os_content_tertiary"
-                        android:textSize="11sp"
-                        android:letterSpacing="0.06" />
-                </LinearLayout>
-
-                <Button
-                    android:id="@+id/themeBtn"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:minWidth="0dp"
-                    android:padding="0dp"
-                    android:background="@drawable/bg_glass_btn"
-                    android:text="◐"
-                    android:textColor="@color/os_content_primary"
-                    android:textSize="18sp" />
-
-                <Button
-                    android:id="@+id/librarySettingsBtn"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:minWidth="0dp"
-                    android:padding="0dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/bg_glass_btn"
-                    android:text="⚙"
-                    android:textColor="@color/os_content_primary"
-                    android:textSize="18sp" />
-
-                <Button
-                    android:id="@+id/libraryImportBtn"
                     android:layout_width="wrap_content"
-                    android:layout_height="42dp"
-                    android:minWidth="0dp"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_glass_btn_accent"
-                    android:text="＋ 导入"
-                    android:textColor="@color/os_on_secondary"
-                    android:textSize="14sp"
+                    android:layout_height="wrap_content"
+                    android:text="创作库"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="32sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="FRAMETRACER · 最近项目与存储库"
+                    android:textColor="@color/os_content_tertiary"
+                    android:textSize="13sp"
+                    android:letterSpacing="0.06" />
             </LinearLayout>
-        </com.hades.frametracer.LiquidGlassLayout>
+
+            <ImageButton
+                android:id="@+id/themeBtn"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:background="@drawable/bg_icon_btn"
+                android:src="@drawable/ic_theme_auto"
+                android:contentDescription="切换深浅色" />
+
+            <ImageButton
+                android:id="@+id/librarySettingsBtn"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:background="@drawable/bg_icon_btn"
+                android:src="@drawable/ic_settings"
+                android:contentDescription="设置" />
+
+            <Button
+                android:id="@+id/libraryImportBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:minWidth="0dp"
+                android:layout_marginStart="10dp"
+                android:paddingStart="17dp"
+                android:paddingEnd="19dp"
+                android:drawableStart="@drawable/ic_add_on_accent"
+                android:drawablePadding="5dp"
+                android:background="@drawable/bg_glass_btn_accent"
+                android:text="导入"
+                android:textColor="@color/os_on_secondary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <ScrollView
             android:layout_width="match_parent"
@@ -134,7 +120,7 @@
                     android:id="@+id/heroCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="14dp">
+                    android:padding="16dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -144,8 +130,8 @@
 
                         <ImageView
                             android:id="@+id/heroThumb"
-                            android:layout_width="104dp"
-                            android:layout_height="128dp"
+                            android:layout_width="112dp"
+                            android:layout_height="136dp"
                             android:scaleType="centerCrop"
                             android:background="@drawable/bg_thumb"
                             android:contentDescription="项目缩略图" />
@@ -178,7 +164,7 @@
                                 android:ellipsize="end"
                                 android:text="未命名项目"
                                 android:textColor="@color/os_content_primary"
-                                android:textSize="18sp"
+                                android:textSize="19sp"
                                 android:textStyle="bold" />
 
                             <TextView
@@ -199,7 +185,7 @@
                                 android:paddingEnd="16dp"
                                 android:layout_marginTop="12dp"
                                 android:background="@drawable/bg_glass_btn_accent"
-                                android:text="继续描摹 →"
+                                android:text="继续描摹"
                                 android:textColor="@color/os_on_secondary"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -301,14 +287,14 @@
                         android:orientation="vertical"
                         android:gravity="center_horizontal">
 
-                        <TextView
+                        <ImageView
                             android:layout_width="64dp"
                             android:layout_height="64dp"
-                            android:gravity="center"
+                            android:padding="16dp"
+                            android:scaleType="fitCenter"
                             android:background="@drawable/bg_settings_icon"
-                            android:text="◈"
-                            android:textColor="@color/os_accent_on_container"
-                            android:textSize="30sp" />
+                            android:src="@drawable/ic_gallery"
+                            android:contentDescription="项目库" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -333,11 +319,13 @@
                             android:layout_width="wrap_content"
                             android:layout_height="42dp"
                             android:minWidth="0dp"
-                            android:paddingStart="22dp"
+                            android:paddingStart="20dp"
                             android:paddingEnd="22dp"
                             android:layout_marginTop="16dp"
+                            android:drawableStart="@drawable/ic_add_on_accent"
+                            android:drawablePadding="6dp"
                             android:background="@drawable/bg_glass_btn_accent"
-                            android:text="＋ 导入第一个项目"
+                            android:text="导入第一个项目"
                             android:textColor="@color/os_on_secondary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -376,5 +364,5 @@
                 </com.hades.frametracer.LiquidGlassLayout>
             </LinearLayout>
         </ScrollView>
-    </LinearLayout>
+    </com.hades.frametracer.MaxWidthLayout>
 </FrameLayout>

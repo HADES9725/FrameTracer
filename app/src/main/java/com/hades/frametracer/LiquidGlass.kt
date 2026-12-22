@@ -177,8 +177,9 @@ class AmbientBackdropView @JvmOverloads constructor(
 }
 
 /**
- * Liquid Glass × 澎湃 OS 4 柔光玻璃容器。
- * 分层：环境色底 → 边缘透镜折射带 → 镜面高光 → 点按/拖拽流光 → 0.8dp 边缘光。
+ * HyperOS 4 / Miuix 内容卡片容器。
+ * 纯色（或半透）大圆角卡片 + 极淡镜面扫光 + 点按流光；
+ * 无硬描边、无 elevation / shadowLayer 阴影（避免按钮与卡片出现灰色轮廓重影）。
  * 深浅色由 colors.xml / values-night/colors.xml 自动适配，API 24+ 全部可用。
  */
 open class LiquidGlassLayout @JvmOverloads constructor(
@@ -189,20 +190,34 @@ open class LiquidGlassLayout @JvmOverloads constructor(
     private fun dp(v: Float) = v * density
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val lensPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val specPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val clipPath = Path()
     private val bounds = RectF()
 
-    /** 1f = 柔光玻璃（全光效），0f = 轻透磨砂（仅柔化底+描边） */
+    /** 1f = 柔光玻璃（全光效），0f = 轻透磨砂（纯色卡片） */
     var glassStrength: Float = 1f
         set(value) { field = value.coerceIn(0f, 1f); invalidate() }
 
-    /** 圆角（dp），默认 24dp（Miuix GlassDefaults.CornerRadius） */
-    var cornerRadiusDp: Float = 24f
+    /** 圆角（dp），默认 20dp（Miuix Card 大圆角哲学） */
+    var cornerRadiusDp: Float = 20f
         set(value) { field = value; invalidate() }
+
+    /** 平板/大屏下限制最大宽度（dp），0 = 不限制；配合 layout_gravity=center_horizontal 居中 */
+    var maxWidthDp: Float = 0f
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (maxWidthDp > 0f && MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY) {
+            val maxPx = (maxWidthDp * resources.displayMetrics.density + 0.5f).toInt()
+            if (MeasureSpec.getSize(widthMeasureSpec) > maxPx) {
+                super.onMeasure(MeasureSpec.makeMeasureSpec(maxPx, MeasureSpec.EXACTLY), heightMeasureSpec)
+                return
+            }
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
 
     private var lightX = 0.24f
     private var lightY = 0.12f
@@ -210,6 +225,8 @@ open class LiquidGlassLayout @JvmOverloads constructor(
     private var touchY = 0.5f
     private var glow = 0f
     private var glowAnimator: ValueAnimator? = null
+    private var press = 0f
+    private var pressAnimator: ValueAnimator? = null
 
     init {
         setWillNotDraw(false)
@@ -225,85 +242,70 @@ open class LiquidGlassLayout @JvmOverloads constructor(
         clipPath.addRoundRect(bounds, r, r, Path.Direction.CW)
 
         val glass = ThemePrefs.glassEnabled(context)
-        val strength = if (glass) glassStrength else 0.18f
+        val strength = if (glass) glassStrength else 0f
 
-        // 玻璃厚度由边缘透镜与高光表达，避免 shadowLayer 在低/高版本产生重影轮廓
+        // HyperOS / Miuix Card：纯色（或半透）卡片底 + 极轻顶部亮度，无描边、无外阴影
+        val base = context.getColor(if (glass) R.color.os_surface_glass else R.color.os_surface_card)
+        fillPaint.shader = LinearGradient(
+            0f, 0f, 0f, h,
+            tintColor(base, 1.04f), base, Shader.TileMode.CLAMP
+        )
+        canvas.drawPath(clipPath, fillPaint)
+
+        // 静态扫光用中性白（不再用蓝色，避免浅色白卡上出现淡蓝斜纹「脏」感）
+        val specAlpha = if (ThemePrefs.isDark(context)) 12 else 16
+        specPaint.shader = LinearGradient(
+            w * (lightX - 0.45f), 0f, w * (lightX + 0.55f), h,
+            intArrayOf(Color.TRANSPARENT, withAlpha(Color.WHITE, specAlpha), Color.TRANSPARENT),
+            floatArrayOf(0f, 0.42f, 1f),
+            Shader.TileMode.CLAMP
+        )
+
         canvas.save()
         canvas.clipPath(clipPath)
+        canvas.drawRect(bounds, specPaint)
 
-        // 1. 半透明环境底（Liquid Glass regular 变体：模糊+调亮度近似）
-        fillPaint.shader = LinearGradient(
-            0f, 0f, w * 0.35f, h,
-            tintColor(1.06f), tintColor(0.97f), Shader.TileMode.CLAMP
-        )
-        canvas.drawRect(bounds, fillPaint)
+        // 按下内阴影：上下边缘暗化，表达玻璃「沉入」的厚度感（不画外部轮廓，杜绝重影）
+        if (press > 0.01f) {
+            val shade = (26 * press).toInt()
+            shadePaint.shader = LinearGradient(
+                0f, 0f, 0f, h,
+                intArrayOf(withAlpha(Color.BLACK, shade), Color.TRANSPARENT, Color.TRANSPARENT,
+                    withAlpha(Color.BLACK, (shade * 0.6f).toInt())),
+                floatArrayOf(0f, 0.22f, 0.78f, 1f),
+                Shader.TileMode.CLAMP
+            )
+            canvas.drawRect(bounds, shadePaint)
+        }
 
         if (glass && strength > 0.05f) {
-            // 2. 边缘透镜折射带（W ≈ 0.6 × 圆角，向内折叠）
-            val lensW = (r * 0.62f).coerceAtMost(dp(18f))
-            lensPaint.shader = RadialGradient(
-                w * 0.5f, h * 0.5f, maxOf(w, h) * 0.62f,
-                Color.TRANSPARENT,
-                context.getColor(R.color.os_glass_rim),
-                Shader.TileMode.CLAMP
-            )
-            lensPaint.alpha = (44 * strength).toInt()
-            val oldStyle = lensPaint.style
-            lensPaint.style = Paint.Style.STROKE
-            lensPaint.strokeWidth = lensW
-            // 先画外侧柔光，再用内裁切去掉中间，仅保留边缘带
-            canvas.drawPath(clipPath, lensPaint)
-            lensPaint.style = oldStyle
-
-            // 3. 镜面高光：斜向扫光（静态高光 + 触摸流光，避免空转重绘）
-            val sx = lightX.coerceIn(0f, 1f)
-            specPaint.shader = LinearGradient(
-                w * (sx - 0.35f), 0f, w * (sx + 0.55f), h,
-                intArrayOf(
-                    Color.TRANSPARENT,
-                    withAlpha(context.getColor(R.color.os_glass_rim), (52 * strength).toInt()),
-                    Color.TRANSPARENT
-                ),
-                floatArrayOf(0f, 0.45f, 1f),
-                Shader.TileMode.CLAMP
-            )
-            canvas.drawRect(bounds, specPaint)
-
-            // 4. 点按 / 拖拽流光（澎湃 OS 4「点按有光，光效跟随轨迹」）
+            // 点按 / 拖拽流光（澎湃 OS 4「点按有光，光效跟随轨迹」）
             if (glow > 0.01f) {
                 val cx = w * touchX; val cy = h * touchY
                 glowPaint.shader = RadialGradient(
-                    cx, cy, maxOf(w, h) * 0.72f,
-                    withAlpha(context.getColor(R.color.os_accent_on_container), (66 * glow * strength).toInt()),
+                    cx, cy, maxOf(w, h) * 0.60f,
+                    withAlpha(context.getColor(R.color.os_accent_on_container), (82 * glow * strength).toInt()),
                     Color.TRANSPARENT, Shader.TileMode.CLAMP
                 )
                 canvas.drawRect(bounds, glowPaint)
             }
+            // 按下折射亮边：clip 内只留内侧一半，像光线沿玻璃边缘折回
+            if (press > 0.01f) {
+                rimPaint.strokeWidth = dp(2.4f)
+                rimPaint.color = withAlpha(Color.WHITE, (128 * press * strength).toInt())
+                canvas.drawPath(clipPath, rimPaint)
+            }
         }
         canvas.restore()
-
-        // 5. 0.8dp 边缘高光描边（同心圆，模拟玻璃厚度）
-        rimPaint.style = Paint.Style.STROKE
-        rimPaint.strokeWidth = dp(0.8f)
-        rimPaint.shader = LinearGradient(
-            0f, 0f, w, h,
-            context.getColor(R.color.os_glass_rim),
-            withAlpha(context.getColor(R.color.os_glass_stroke), 40),
-            Shader.TileMode.CLAMP
-        )
-        canvas.drawPath(clipPath, rimPaint)
     }
 
-    private fun tintColor(boost: Float): Int {
-        val base = context.getColor(R.color.os_surface_glass)
-        val a = (Color.alpha(base) * (0.88f + 0.12f * glassStrength)).toInt().coerceIn(0, 255)
-        return Color.argb(
-            a,
-            (Color.red(base) * boost).toInt().coerceIn(0, 255),
-            (Color.green(base) * boost).toInt().coerceIn(0, 255),
-            (Color.blue(base) * boost).toInt().coerceIn(0, 255)
-        )
-    }
+    /** 顶部比底部略亮，模拟 HyperOS 内容卡片的微渐变，绝不产生轮廓/阴影 */
+    private fun tintColor(base: Int, boost: Float): Int = Color.argb(
+        Color.alpha(base),
+        (Color.red(base) * boost).toInt().coerceIn(0, 255),
+        (Color.green(base) * boost).toInt().coerceIn(0, 255),
+        (Color.blue(base) * boost).toInt().coerceIn(0, 255)
+    )
 
     private fun withAlpha(color: Int, alpha: Int): Int =
         Color.argb(alpha.coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
@@ -323,19 +325,51 @@ open class LiquidGlassLayout @JvmOverloads constructor(
         }
     }
 
+    /** 按下时的整体轻微下沉（与内阴影、折射亮边一起构成「有重量」的玻璃按压） */
+    private fun applyPressTransform() {
+        scaleX = 1f - 0.006f * press
+        scaleY = 1f - 0.006f * press
+        translationY = dp(1f) * press
+    }
+
+    private fun setPress(target: Float) {
+        pressAnimator?.cancel()
+        if (ThemePrefs.reducedMotion(context)) {
+            press = target
+            applyPressTransform()
+            invalidate()
+            return
+        }
+        val start = press
+        pressAnimator = ValueAnimator.ofFloat(start, target).apply {
+            duration = if (target > start) 120 else 260
+            interpolator = DecelerateInterpolator(1.5f)
+            addUpdateListener {
+                press = it.animatedValue as Float
+                applyPressTransform()
+                invalidate()
+            }
+            start()
+        }
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 touchX = (ev.x / width.coerceAtLeast(1)).coerceIn(0f, 1f)
                 touchY = (ev.y / height.coerceAtLeast(1)).coerceIn(0f, 1f)
                 setGlow(1f)
+                setPress(1f)
             }
             MotionEvent.ACTION_MOVE -> {
                 touchX = (ev.x / width.coerceAtLeast(1)).coerceIn(0f, 1f)
                 touchY = (ev.y / height.coerceAtLeast(1)).coerceIn(0f, 1f)
                 invalidate()
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> setGlow(0f)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                setGlow(0f)
+                setPress(0f)
+            }
         }
         return super.dispatchTouchEvent(ev)
     }
@@ -407,6 +441,23 @@ object GlassMotion {
             return
         }
         activity.overridePendingTransition(R.anim.mi_back_enter, R.anim.mi_back_exit)
+    }
+}
+
+/** 限宽线性容器：大屏（平板横屏）时内容不再无限拉伸，居中成一块舒适的版心 */
+class MaxWidthLayout @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : android.widget.LinearLayout(context, attrs) {
+    var maxWidthDp: Float = 920f
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (maxWidthDp > 0f && MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY) {
+            val maxPx = (maxWidthDp * resources.displayMetrics.density + 0.5f).toInt()
+            if (MeasureSpec.getSize(widthMeasureSpec) > maxPx) {
+                super.onMeasure(MeasureSpec.makeMeasureSpec(maxPx, MeasureSpec.EXACTLY), heightMeasureSpec)
+                return
+            }
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 }
 

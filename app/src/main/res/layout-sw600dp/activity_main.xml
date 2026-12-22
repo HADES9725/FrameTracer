@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 平板 / 大屏（sw600dp）：HyperOS 4 悬浮玻璃控制岛 —— 不拉满全宽，收成两枚紧凑胶囊悬浮在顶部居中 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/os_surface_page">
+
+    <com.hades.frametracer.TraceView
+        android:id="@+id/traceView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="16dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <com.hades.frametracer.LiquidGlassLayout
+            android:id="@+id/topDock1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="6dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/backLibraryBtn"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_icon_btn"
+                    android:contentDescription="返回创作库"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_back" />
+
+                <Button
+                    android:id="@+id/importBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="导入"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/playBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_glass_btn_accent"
+                    android:minWidth="0dp"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:text="播放"
+                    android:textColor="@color/os_on_secondary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/prevBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="上一帧"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/nextBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="下一帧"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/lockBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="锁定"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </com.hades.frametracer.LiquidGlassLayout>
+
+        <com.hades.frametracer.LiquidGlassLayout
+            android:id="@+id/topDock2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:padding="6dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="拆帧"
+                    android:textColor="@color/os_content_secondary"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/fpsEdit"
+                    android:layout_width="46dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_field"
+                    android:gravity="center"
+                    android:inputType="number"
+                    android:text="12"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="播放"
+                    android:textColor="@color/os_content_secondary"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/playFpsEdit"
+                    android:layout_width="46dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/bg_field"
+                    android:gravity="center"
+                    android:inputType="number"
+                    android:text="12"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="3dp"
+                    android:text="fps"
+                    android:textColor="@color/os_content_tertiary"
+                    android:textSize="11sp" />
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="22dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="5dp"
+                    android:background="@color/os_divider" />
+
+                <Button
+                    android:id="@+id/resetBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="复位"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/brightBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="全亮"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/mirrorBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="镜像"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/settingsBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="设置"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </com.hades.frametracer.LiquidGlassLayout>
+    </LinearLayout>
+
+    <com.hades.frametracer.LiquidGlassLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="14dp"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="6dp">
+
+                <TextView
+                    android:id="@+id/statusText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="点「导入」开始 · 拆帧后点缩略图可隐藏"
+                    android:textColor="@color/os_content_secondary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/resumeBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="13dp"
+                    android:paddingEnd="13dp"
+                    android:text="上次"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/recentBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="13dp"
+                    android:paddingEnd="13dp"
+                    android:text="最近"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/presetModeBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="15dp"
+                    android:paddingEnd="15dp"
+                    android:text="编辑"
+                    android:textColor="@color/os_content_primary"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/exitPresetBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_glass_btn"
+                    android:minWidth="0dp"
+                    android:paddingStart="13dp"
+                    android:paddingEnd="13dp"
+                    android:text="退出位置"
+                    android:textColor="@color/os_content_tertiary"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/presetBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_glass_btn_accent"
+                    android:minWidth="0dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="位置"
+                    android:textColor="@color/os_on_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/timeline"
+                android:layout_width="match_parent"
+                android:layout_height="84dp"
+                android:layout_marginTop="8dp" />
+        </LinearLayout>
+    </com.hades.frametracer.LiquidGlassLayout>
+
+    <ImageButton
+        android:id="@+id/floatingBtn"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_floating"
+        android:contentDescription="显示 / 隐藏界面"
+        android:padding="14dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_menu"
+        android:visibility="gone" />
+</FrameLayout>

@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -42,7 +43,7 @@ class LibraryActivity : AppCompatActivity() {
     private lateinit var projectGrid: LinearLayout
     private lateinit var emptyState: View
     private lateinit var libraryCount: TextView
-    private lateinit var themeBtn: Button
+    private lateinit var themeBtn: ImageButton
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private val handler = Handler(Looper.getMainLooper())
@@ -87,7 +88,7 @@ class LibraryActivity : AppCompatActivity() {
         }
 
         themeBtn.applyPressEffect()
-        findViewById<Button>(R.id.librarySettingsBtn).applyPressEffect()
+        findViewById<View>(R.id.librarySettingsBtn).applyPressEffect()
         findViewById<Button>(R.id.libraryImportBtn).applyPressEffect()
         findViewById<Button>(R.id.heroContinueBtn).applyPressEffect()
         findViewById<Button>(R.id.emptyImportBtn).applyPressEffect()
@@ -102,7 +103,7 @@ class LibraryActivity : AppCompatActivity() {
             ThemePrefs.setMode(this, next)
             updateThemeIcon()
         }
-        findViewById<Button>(R.id.librarySettingsBtn).setOnClickListener {
+        findViewById<View>(R.id.librarySettingsBtn).setOnClickListener {
             showSettingsDialog {
                 // 播放帧率保存
             }
@@ -131,11 +132,13 @@ class LibraryActivity : AppCompatActivity() {
     }
 
     private fun updateThemeIcon() {
-        themeBtn.text = when (ThemePrefs.mode(this)) {
-            ThemePrefs.LIGHT -> "☀"
-            ThemePrefs.DARK -> "☾"
-            else -> "◐"
-        }
+        themeBtn.setImageResource(
+            when (ThemePrefs.mode(this)) {
+                ThemePrefs.LIGHT -> R.drawable.ic_theme_light
+                ThemePrefs.DARK -> R.drawable.ic_theme_dark
+                else -> R.drawable.ic_theme_auto
+            }
+        )
     }
 
     private fun animateEntrance() {
@@ -199,7 +202,7 @@ class LibraryActivity : AppCompatActivity() {
             card.findViewById<TextView>(R.id.cardName).text = p.name
             card.findViewById<TextView>(R.id.cardInfo).text = buildInfo(p, withPreset = false)
             card.findViewById<TextView>(R.id.cardPin).visibility = if (p.pinned) View.VISIBLE else View.GONE
-            val menuBtn = card.findViewById<Button>(R.id.cardMenuBtn)
+            val menuBtn = card.findViewById<ImageView>(R.id.cardMenuBtn)
             menuBtn.applyPressEffect()
             menuBtn.setOnClickListener { showProjectMenu(p) }
             card.setOnClickListener { openProject(p) }

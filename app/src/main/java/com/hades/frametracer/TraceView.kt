@@ -33,6 +33,11 @@ class TraceView @JvmOverloads constructor(
     private var transformLocked = false    // 使用态锁（画布位置/缩放不可动，UI 仍在）
     private var hasUserTransform = false
 
+    private val bgPainter = CanvasBgPainter(context)
+    /** 画板底色（独立于界面深浅色主题，描摹时画面之外不刺眼） */
+    var canvasBg: CanvasBgMode = CanvasBgMode.BLACK
+        set(value) { field = value; invalidate() }
+
     var onUnlockListener: (() -> Unit)? = null
     // 五指轻点 → 切换整套 UI 显隐
     var onToggleUiListener: (() -> Unit)? = null
@@ -245,6 +250,7 @@ class TraceView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        bgPainter.draw(canvas, canvasBg, width.toFloat(), height.toFloat())
         bitmap?.let {
             if (!it.isRecycled) {
                 canvas.drawBitmap(it, matrix, null)

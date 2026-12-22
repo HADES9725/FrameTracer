@@ -85,14 +85,15 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var traceView: TraceView
     private lateinit var topBar: View
-    private lateinit var bottomBar: View
+    private lateinit var bottomBar: LiquidGlassLayout
+    private lateinit var timeline: RecyclerView
     private lateinit var statusText: TextView
     private lateinit var playBtn: Button
     private lateinit var lockBtn: Button
     private lateinit var mirrorBtn: Button
     private lateinit var fpsEdit: EditText
     private lateinit var playFpsEdit: EditText
-    private lateinit var floatingBtn: Button
+    private lateinit var floatingBtn: ImageView
     private lateinit var presetBtn: Button
     private lateinit var presetModeBtn: Button
     private lateinit var exitPresetBtn: Button
@@ -102,6 +103,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var prefs: SharedPreferences
 
     private val framePaths = mutableListOf<String>()
+
+    companion object {
+        private const val KEY_ACTIVE_URI = "ft_active_uri"
+    }
     private val frameVisible = mutableListOf<Boolean>()
     private val thumbnails = mutableListOf<Bitmap>()
     private var currentIndex = 0
@@ -145,6 +150,13 @@ class MainActivity : AppCompatActivity() {
         traceView = findViewById(R.id.traceView)
         topBar = findViewById(R.id.topBar)
         bottomBar = findViewById(R.id.bottomBar)
+        timeline = findViewById(R.id.timeline)
+        // 平板横屏：控制条不再拉满全宽，收成限宽居中的悬浮玻璃岛（LiquidGlassLayout 自绘圆角 24dp）
+        bottomBar.maxWidthDp = 920f
+        bottomBar.cornerRadiusDp = 24f
+        (topBar as? LiquidGlassLayout)?.let { it.maxWidthDp = 920f; it.cornerRadiusDp = 24f }
+        findViewById<LiquidGlassLayout?>(R.id.topDock1)?.cornerRadiusDp = 26f
+        findViewById<LiquidGlassLayout?>(R.id.topDock2)?.cornerRadiusDp = 26f
         statusText = findViewById(R.id.statusText)
         playBtn = findViewById(R.id.playBtn)
         lockBtn = findViewById(R.id.lockBtn)
@@ -159,10 +171,11 @@ class MainActivity : AppCompatActivity() {
         recentBtn = findViewById(R.id.recentBtn)
 
         adapter = FrameAdapter(thumbnails, frameVisible, { currentIndex }) { pos -> toggleFrameVisible(pos) }
-        findViewById<RecyclerView>(R.id.timeline).apply {
+        timeline.apply {
             layoutManager = LinearLayoutManager(this@MainActivity, LinearLayoutManager.HORIZONTAL, false)
             adapter = this@MainActivity.adapter
         }
+        timeline.visibility = View.GONE
 
         traceView.onUnlockListener = { setLocked(false) }
         traceView.onToggleUiListener = { toggleUiHidden() }
@@ -184,7 +197,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.settingsBtn).setOnClickListener {
             showSettingsDialog { playFpsEdit.setText(it.toString()); applyPrefsToView() }
         }
-        findViewById<Button>(R.id.backLibraryBtn).setOnClickListener { backToLibrary() }
+        findViewById<View>(R.id.backLibraryBtn).setOnClickListener { backToLibrary() }
         mirrorBtn.setOnClickListener {
             mirrored = !mirrored
             mirrorBtn.text = if (mirrored) "镜像开" else "镜像"
@@ -217,10 +230,22 @@ class MainActivity : AppCompatActivity() {
         applyPrefsToView()
         refreshBars()
         enterImmersive()
-        if (savedInstanceState == null) handleIntent(intent)
+        if (savedInstanceState == null) {
+            handleIntent(intent)
+        } else {
+            // 深浅色切换 / 旋转会重建 Activity：自动接回刚才的项目（位置、隐藏帧、当前帧都已写入最近项目）
+            val keptUri = savedInstanceState.getString(KEY_ACTIVE_URI)
+            val p = loadRecentProjects().firstOrNull { it.uri == keptUri }
+            if (p != null) loadRecentProject(p)
+        }
         if (loadRecentProjects().isNotEmpty() && currentVideoUri == null) {
             setStatus("点「上次」一键恢复上次项目 · 或「最近」查看历史")
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        currentVideoUri?.let { outState.putString(KEY_ACTIVE_URI, it.toString()) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -274,6 +299,7 @@ class MainActivity : AppCompatActivity() {
     private fun applyPrefsToView() {
         traceView.fiveFingerEnabled = prefs.getBoolean("five_finger", true)
         traceView.fourFingerSwipeEnabled = prefs.getBoolean("four_swipe", true)
+        traceView.canvasBg = CanvasBgMode.read(this)
         floatingBtn.visibility = if (prefs.getBoolean("floating", true)) View.VISIBLE else View.GONE
     }
 
@@ -282,6 +308,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun setStatus(text: String) {
         statusText.text = text
+    }
+
+    /** 没有帧时收起缩略图轨道，底栏保持轻巧；有帧时展开 */
+    private fun updateTimelineVisibility() {
+        val hasFrames = framePaths.isNotEmpty()
+        timeline.visibility = if (hasFrames) View.VISIBLE else View.GONE
     }
 
     private fun extractFrames(uri: Uri, restore: RecentProject? = null) {
@@ -312,6 +344,7 @@ class MainActivity : AppCompatActivity() {
                     frameVisible.clear()
                     thumbnails.clear()
                     adapter.notifyDataSetChanged()
+                    updateTimelineVisibility()
                     currentVideoUri = uri
                     setStatus("正在载入图片…")
                 }
@@ -339,6 +372,7 @@ class MainActivity : AppCompatActivity() {
                         setTransformLocked(restore?.transformLocked ?: false)
                         showFrame(0)
                         setStatus("完成 · 1 张图片 · 调好位置后点「锁定」或「位置」")
+                        updateTimelineVisibility()
                         isLoading = false
                         recordRecentProject()
                     }
@@ -373,6 +407,7 @@ class MainActivity : AppCompatActivity() {
                     frameVisible.clear()
                     thumbnails.clear()
                     adapter.notifyDataSetChanged()
+                    updateTimelineVisibility()
                     currentVideoUri = uri
                 }
 
@@ -398,6 +433,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 withContext(Dispatchers.Main) {
                     isLoading = false
+                    updateTimelineVisibility()
                     if (restore != null) {
                         fpsEdit.setText(restore.fps.toString())
                         playFpsEdit.setText(restore.playFps.toString())

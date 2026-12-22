@@ -28,11 +28,11 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-                <Button android:id="@+id/backLibraryBtn" android:layout_width="48dp" android:layout_weight="0"
+                <ImageButton android:id="@+id/backLibraryBtn" android:layout_width="46dp" android:layout_weight="0"
                     android:layout_height="46dp" android:layout_marginEnd="6dp"
-                    android:minWidth="0dp" android:paddingStart="0dp" android:paddingEnd="0dp"
-                    android:background="@drawable/bg_glass_btn" android:textColor="@color/os_accent_on_container"
-                    android:textSize="12sp" android:text="← 库" />
+                    android:padding="11dp" android:scaleType="fitCenter"
+                    android:background="@drawable/bg_icon_btn" android:src="@drawable/ic_back"
+                    android:contentDescription="返回创作库" />
                 <Button android:id="@+id/importBtn" android:layout_width="0dp" android:layout_weight="1"
                     android:layout_height="46dp" android:layout_marginEnd="6dp"
                     android:minWidth="0dp" android:paddingStart="2dp" android:paddingEnd="2dp"
@@ -224,16 +224,17 @@
         </LinearLayout>
     </com.hades.frametracer.LiquidGlassLayout>
 
-    <Button
+    <ImageButton
         android:id="@+id/floatingBtn"
         android:layout_width="52dp"
         android:layout_height="52dp"
         android:layout_gravity="end|center_vertical"
         android:layout_marginEnd="12dp"
+        android:padding="14dp"
+        android:scaleType="fitCenter"
         android:background="@drawable/bg_floating"
-        android:text="≡"
-        android:textColor="@color/os_content_primary"
-        android:textSize="22sp"
+        android:src="@drawable/ic_menu"
+        android:contentDescription="显示 / 隐藏界面"
         android:visibility="gone" />
 
 </FrameLayout>

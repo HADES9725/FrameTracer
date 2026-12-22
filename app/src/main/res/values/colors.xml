@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ============ Miuix 浅色 token（默认 / 浅色模式） ============ -->
-    <color name="os_surface_page">#FFF7F7F7</color>
+    <color name="os_surface_page">#FFF2F3F5</color>
     <color name="os_surface">#FFFFFFFF</color>
     <color name="os_surface_card">#FFFFFFFF</color>
     <color name="os_surface_card_2">#FFF0F0F0</color>
@@ -28,12 +28,13 @@
     <color name="os_glass_stroke">#FFE4E4E4</color>
     <color name="os_glass_rim">#B3FFFFFF</color>
     <color name="os_glass_shadow">#33000000</color>
-    <color name="os_ambient_a">#553482FF</color>
-    <color name="os_ambient_b">#458F7BFF</color>
-    <color name="os_ambient_c">#3AFFA24D</color>
+    <color name="os_ambient_a">#123482FF</color>
+    <color name="os_ambient_b">#0E8F7BFF</color>
+    <color name="os_ambient_c">#0BFFA24D</color>
     <color name="os_placeholder">#FFE8E8E8</color>
 
     <dimen name="os_radius">16dp</dimen>
+    <dimen name="os_radius_pill">24dp</dimen>
     <dimen name="os_radius_sheet">28dp</dimen>
-    <dimen name="os_radius_glass">24dp</dimen>
+    <dimen name="os_radius_glass">20dp</dimen>
 </resources>
