@@ -1,17 +1,14 @@
 package com.hades.frametracer
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
-import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
-import android.view.animation.DecelerateInterpolator
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -33,7 +30,7 @@ class TraceView @JvmOverloads constructor(
 
     private var bitmap: Bitmap? = null
     private val matrix = Matrix()
-    private var locked = false             // 全屏防误触锁（隐藏 UI、双击解锁）
+    private var locked = false             // 全屏防误触锁（隐藏 UI，由悬浮菜单键双击解除）
     private var transformLocked = false    // 使用态锁（画布位置/缩放不可动，UI 仍在）
     private var hasUserTransform = false
 
@@ -42,7 +39,6 @@ class TraceView @JvmOverloads constructor(
     var canvasBg: CanvasBgMode = CanvasBgMode.BLACK
         set(value) { field = value; invalidate() }
 
-    var onUnlockListener: (() -> Unit)? = null
     // 五指轻点 → 切换整套 UI 显隐
     var onToggleUiListener: (() -> Unit)? = null
     // 四指左右滑 → 上一帧(-1) / 下一帧(+1)
@@ -67,11 +63,8 @@ class TraceView @JvmOverloads constructor(
     private val gestureDetector = GestureDetector(context,
         object : GestureDetector.SimpleOnGestureListener() {
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                if (locked) {
-                    onUnlockListener?.invoke()
-                } else if (!transformLocked) {
-                    resetTransform()
-                }
+                // 锁定状态下不响应画布双击，避免误触解锁；只由悬浮菜单键双击解除
+                if (!locked && !transformLocked) resetTransform()
                 return true
             }
         })
@@ -79,12 +72,6 @@ class TraceView @JvmOverloads constructor(
     private var lastX = 0f
     private var lastY = 0f
     private var dragging = false
-
-    // 帧切换微动效（方向感淡入 + 轻移）
-    private val framePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var frameAlpha = 1f
-    private var frameShift = 0f
-    private var frameAnim: ValueAnimator? = null
 
     // ===== 多指手势状态 =====
     private var multiActive = false      // 当前是否处于 4/5 指手势中
@@ -279,33 +266,6 @@ class TraceView @JvmOverloads constructor(
         matrix.postTranslate(sx, sy)
     }
 
-    /** 切帧微动效：轻微方向位移 + 淡入，让手动切帧有「翻过去」的方向感 */
-    fun animateFrameIn(dir: Int) {
-        frameAnim?.cancel()
-        if (dir == 0 || width == 0 || ThemePrefs.reducedMotion(context)) {
-            frameAlpha = 1f
-            frameShift = 0f
-            invalidate()
-            return
-        }
-        val density = resources.displayMetrics.density
-        val shift = dir * 14f * density
-        frameAlpha = 0.45f
-        frameShift = shift
-        val anim = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 170
-            interpolator = DecelerateInterpolator(1.7f)
-            addUpdateListener {
-                val p = it.animatedValue as Float
-                frameAlpha = 0.45f + 0.55f * p
-                frameShift = shift * (1f - p)
-                invalidate()
-            }
-        }
-        frameAnim = anim
-        anim.start()
-    }
-
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         val bmp = bitmap
@@ -334,22 +294,7 @@ class TraceView @JvmOverloads constructor(
         super.onDraw(canvas)
         bgPainter.draw(canvas, canvasBg, width.toFloat(), height.toFloat())
         bitmap?.let {
-            if (!it.isRecycled) {
-                if (frameAlpha < 0.999f || frameShift != 0f) {
-                    canvas.save()
-                    canvas.translate(frameShift, 0f)
-                    framePaint.alpha = (255 * frameAlpha).toInt().coerceIn(0, 255)
-                    canvas.drawBitmap(it, matrix, framePaint)
-                    canvas.restore()
-                } else {
-                    canvas.drawBitmap(it, matrix, null)
-                }
-            }
+            if (!it.isRecycled) canvas.drawBitmap(it, matrix, null)
         }
-    }
-
-    override fun onDetachedFromWindow() {
-        frameAnim?.cancel()
-        super.onDetachedFromWindow()
     }
 }

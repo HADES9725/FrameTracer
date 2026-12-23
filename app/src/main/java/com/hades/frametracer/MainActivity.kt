@@ -106,7 +106,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var mirrorBtn: Button
     private lateinit var fpsEdit: EditText
     private lateinit var playFpsEdit: EditText
-    private lateinit var floatingBtn: ImageView
+    private lateinit var floatingBtn: FloatingMenuButton
     private lateinit var presetBtn: Button
     private lateinit var presetModeBtn: Button
     private lateinit var exitPresetBtn: Button
@@ -190,7 +190,6 @@ class MainActivity : AppCompatActivity() {
         }
         timeline.visibility = View.GONE
 
-        traceView.onUnlockListener = { setLocked(false) }
         traceView.onToggleUiListener = { toggleUiHidden() }
         traceView.onSwipeFrameListener = { dir -> if (dir > 0) nextVisibleFrame() else prevVisibleFrame() }
 
@@ -223,10 +222,22 @@ class MainActivity : AppCompatActivity() {
         resumeBtn.setOnClickListener { resumeLastProject() }
         recentBtn.setOnClickListener { showRecentDialog() }
 
-        floatingBtn.setOnClickListener { toggleUiHidden(); Toast.makeText(this, if (uiHidden) "UI 已隐藏" else "UI 已显示", Toast.LENGTH_SHORT).show() }
-        floatingBtn.setOnLongClickListener {
-            showSettingsDialog { playFpsEdit.setText(it.toString()); applyPrefsToView() }
-            true
+        // 悬浮菜单键：上下拖动调位置；单击隐藏界面（隐藏/锁定状态下不响应单击防误触）；双击恢复界面/解除锁定
+        floatingBtn.onSingleTapListener = {
+            if (isLocked || uiHidden) {
+                Toast.makeText(this, "双击菜单按钮恢复界面", Toast.LENGTH_SHORT).show()
+            } else {
+                toggleUiHidden()
+            }
+        }
+        floatingBtn.onDoubleTapListener = {
+            if (isLocked) setLocked(false) else if (uiHidden) toggleUiHidden()
+        }
+        floatingBtn.onDragEndListener = { ratio ->
+            prefs.edit().putFloat("floating_y_ratio", ratio).apply()
+        }
+        (floatingBtn.parent as? View)?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            restoreFloatingButtonPosition()
         }
 
         // Miuix 按压反馈：所有按钮 + 悬浮键（缩略图由 RecyclerView 单独处理）
@@ -313,7 +324,27 @@ class MainActivity : AppCompatActivity() {
         traceView.fiveFingerEnabled = prefs.getBoolean("five_finger", true)
         traceView.fourFingerSwipeEnabled = prefs.getBoolean("four_swipe", true)
         traceView.canvasBg = CanvasBgMode.read(this)
-        floatingBtn.visibility = if (prefs.getBoolean("floating", true)) View.VISIBLE else View.GONE
+        updateFloatingVisibility()
+        restoreFloatingButtonPosition()
+    }
+
+    /** 设置里可隐藏悬浮键；但锁定/隐藏界面时始终保留它，否则没有恢复入口 */
+    private fun updateFloatingVisibility() {
+        val show = isLocked || uiHidden || prefs.getBoolean("floating", true)
+        floatingBtn.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
+    /** 恢复悬浮键记住的竖直位置（按父容器高度归一化） */
+    private fun restoreFloatingButtonPosition() {
+        val parent = floatingBtn.parent as? View ?: return
+        if (parent.height <= 0) return
+        val btnH = if (floatingBtn.height > 0) floatingBtn.height
+        else floatingBtn.layoutParams?.height ?: return
+        if (btnH <= 0) return
+        val ratio = prefs.getFloat("floating_y_ratio", 0.5f)
+        val margin = 8f * resources.displayMetrics.density
+        val avail = ((parent.height - btnH) / 2f - margin).coerceAtLeast(0f)
+        floatingBtn.translationY = ((ratio - 0.5f) * parent.height).coerceIn(-avail, avail)
     }
 
     private fun readFps(): Int = fpsEdit.text.toString().toIntOrNull()?.coerceIn(1, 60) ?: 12
@@ -498,11 +529,6 @@ class MainActivity : AppCompatActivity() {
     private fun showFrame(index: Int) {
         if (index !in framePaths.indices) return
         val old = currentIndex
-        val dir = when {
-            old == index -> 0
-            index > old -> 1
-            else -> -1
-        }
         currentIndex = index
         // 连播时不做逐帧列表重绑与轨道滚动，避免 12fps 播放被 RecyclerView 布局拖卡
         if (old != index && !isPlaying) {
@@ -524,14 +550,10 @@ class MainActivity : AppCompatActivity() {
             }
             withContext(Dispatchers.Main) {
                 traceView.setBitmap(bmp, keepTransform = true)
-                var restored = false
                 pendingTransform?.let { snap ->
                     traceView.applySnapshot(snap)
                     pendingTransform = null
-                    restored = true
                 }
-                if (restored) traceView.animateFrameIn(0)
-                else if (dir != 0 && !isPlaying) traceView.animateFrameIn(dir)
                 if (!isPlaying) adapter.notifyDataSetChanged()
             }
         }
@@ -603,6 +625,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshBars(animate: Boolean = false) {
         val hide = isLocked || uiHidden
+        updateFloatingVisibility()
         if (!animate) {
             topBar.animate().cancel()
             bottomBar.animate().cancel()
@@ -629,7 +652,7 @@ class MainActivity : AppCompatActivity() {
         if (uiHidden) {
             setMaxBrightness()
             enterImmersive()
-            Toast.makeText(this, "UI 已隐藏 · 五指轻点或悬浮键恢复", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "UI 已隐藏 · 双击菜单按钮恢复", Toast.LENGTH_LONG).show()
         } else {
             resetBrightness()
             setStatus("UI 已显示 · ${framePaths.size} 帧")
@@ -650,7 +673,7 @@ class MainActivity : AppCompatActivity() {
         if (value) {
             setMaxBrightness()
             enterImmersive()
-            Toast.makeText(this, "已锁定 · 双击屏幕解锁", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "已锁定 · 双击菜单按钮解锁", Toast.LENGTH_LONG).show()
         } else {
             resetBrightness()
             setStatus("已解锁 · ${framePaths.size} 帧")
